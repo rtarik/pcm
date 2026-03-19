@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_mix">Mix</string>
+    <string name="tab_decompose">Decompose</string>
+    <string name="tab_palettes">My Palettes</string>
+</resources>

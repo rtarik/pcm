@@ -1,48 +1,42 @@
 package io.github.rtarik.pcm
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-
-import pcm.composeapp.generated.resources.Res
-import pcm.composeapp.generated.resources.compose_multiplatform
+import io.github.rtarik.pcm.navigation.Screen
+import io.github.rtarik.pcm.ui.components.BottomNavBar
+import io.github.rtarik.pcm.ui.screens.DecomposeScreen
+import io.github.rtarik.pcm.ui.screens.MixScreen
+import io.github.rtarik.pcm.ui.screens.MyPalettesScreen
 
 @Composable
-@Preview
 fun App() {
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
-            }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
-                }
+        var currentScreen: Screen by remember { mutableStateOf(Screen.Mix) }
+
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            bottomBar = {
+                BottomNavBar(
+                    currentScreen = currentScreen,
+                    onScreenSelected = { currentScreen = it },
+                )
+            },
+        ) { innerPadding ->
+            val contentModifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+            when (currentScreen) {
+                Screen.Mix -> MixScreen(contentModifier)
+                Screen.Decompose -> DecomposeScreen(contentModifier)
+                Screen.MyPalettes -> MyPalettesScreen(contentModifier)
             }
         }
     }
