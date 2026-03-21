@@ -2,28 +2,35 @@ package io.github.rtarik.pcm.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,8 +40,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.rtarik.pcm.data.PaletteRepository
 import io.github.rtarik.pcm.mixing.toHexString
@@ -49,29 +58,49 @@ fun MixScreen(
     viewModel: MixViewModel = viewModel(factory = MixViewModelFactory),
 ) {
     Column(
-        modifier = modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier.padding(horizontal = 16.dp),
     ) {
-        PaletteSelector(
-            palettes = PaletteRepository.palettes,
-            selected = viewModel.selectedPalette,
-            onSelected = { viewModel.selectPalette(it) },
-        )
+        // Scrollable content area.
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            // Palette selector.
+            PaletteSelector(
+                palettes = PaletteRepository.palettes,
+                selected = viewModel.selectedPalette,
+                onSelected = { viewModel.selectPalette(it) },
+            )
 
-        MixedColorBlock(
-            color = viewModel.mixedColor,
-            onReset = { viewModel.reset() },
-        )
+            // Palette color grid — tap to add.
+            PaletteGrid(
+                colors = viewModel.selectedPalette.colors,
+                onColorTap = { viewModel.increment(it) },
+            )
 
-        ColorsBlock(
-            colors = viewModel.selectedPalette.colors,
-            amounts = viewModel.amounts,
-            onIncrement = { viewModel.increment(it) },
-            onDecrement = { viewModel.decrement(it) },
-            modifier = Modifier.weight(1f),
-        )
+            // Mixed color result.
+            MixedColorBlock(
+                color = viewModel.mixedColor,
+            )
+
+            // Recipe row — tap to remove.
+            RecipeRow(
+                colors = viewModel.selectedPalette.colors,
+                amounts = viewModel.amounts,
+                onColorTap = { viewModel.decrement(it) },
+                onReset = { viewModel.reset() },
+            )
+        }
+
+        // Fixed ad at bottom with padding away from interactive content.
+        AdPlaceholder(modifier = Modifier.padding(vertical = 8.dp))
     }
 }
+
+// ── Palette Selector ─────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,111 +111,154 @@ private fun PaletteSelector(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    Column {
-        Text(
-            text = "Select Palette",
-            style = MaterialTheme.typography.titleMedium,
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+    ) {
+        OutlinedTextField(
+            value = selected.name,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Palette") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
-        ExposedDropdownMenuBox(
+        ExposedDropdownMenu(
             expanded = expanded,
-            onExpandedChange = { expanded = it },
-            modifier = Modifier.padding(top = 8.dp),
+            onDismissRequest = { expanded = false },
         ) {
-            OutlinedTextField(
-                value = selected.name,
-                onValueChange = {},
-                readOnly = true,
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-            )
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-            ) {
-                palettes.forEach { palette ->
-                    DropdownMenuItem(
-                        text = { Text(palette.name) },
-                        onClick = {
-                            onSelected(palette)
-                            expanded = false
-                        },
-                    )
-                }
+            palettes.forEach { palette ->
+                DropdownMenuItem(
+                    text = { Text(palette.name) },
+                    onClick = {
+                        onSelected(palette)
+                        expanded = false
+                    },
+                )
             }
         }
     }
 }
 
+// ── Palette Grid ─────────────────────────────────────────────────────────────
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MixedColorBlock(color: Color?, onReset: () -> Unit) {
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+private fun PaletteGrid(
+    colors: List<PaletteColor>,
+    onColorTap: (index: Int) -> Unit,
+) {
+    val swatchShape = RoundedCornerShape(8.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = "Mixed Color",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            OutlinedButton(
-                onClick = onReset,
-                enabled = color != null,
-            ) {
-                Text("Reset")
+            colors.forEachIndexed { index, paletteColor ->
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(swatchShape)
+                        .background(paletteColor.color)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, swatchShape)
+                        .clickable { onColorTap(index) },
+                )
             }
         }
-        Box(
-            modifier = Modifier
-                .padding(top = 8.dp)
-                .fillMaxWidth()
-                .height(80.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(color ?: Color.LightGray)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
+        Text(
+            text = "Tap to add",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+// ── Mixed Color Block ────────────────────────────────────────────────────────
+
+@Composable
+private fun MixedColorBlock(color: Color?) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(100.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(color ?: MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (color != null) {
             Text(
-                text = color?.toHexString() ?: "",
-                style = MaterialTheme.typography.titleMedium,
-                color = if (color != null) contrastTextColor(color) else Color.Unspecified,
+                text = color.toHexString(),
+                style = MaterialTheme.typography.headlineSmall,
+                color = contrastTextColor(color),
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            Text(
+                text = "Tap colors above to mix",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }
     }
 }
 
-/** Return White or Black text depending on which contrasts better with [background]. */
-private fun contrastTextColor(background: Color): Color {
-    val luminance = 0.299f * background.red + 0.587f * background.green + 0.114f * background.blue
-    return if (luminance > 0.5f) Color.Black else Color.White
-}
+// ── Recipe Row ───────────────────────────────────────────────────────────────
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ColorsBlock(
+private fun RecipeRow(
     colors: List<PaletteColor>,
     amounts: List<Int>,
-    onIncrement: (index: Int) -> Unit,
-    onDecrement: (index: Int) -> Unit,
-    modifier: Modifier = Modifier,
+    onColorTap: (index: Int) -> Unit,
+    onReset: () -> Unit,
 ) {
-    Column(modifier = modifier) {
-        Text(
-            text = "Colors",
-            style = MaterialTheme.typography.titleMedium,
-        )
-        LazyColumn(
-            modifier = Modifier.padding(top = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            itemsIndexed(colors) { index, paletteColor ->
-                ColorAmountRow(
-                    paletteColor = paletteColor,
-                    amount = amounts[index],
-                    onDecrement = { onDecrement(index) },
-                    onIncrement = { onIncrement(index) },
+    val hasAny = amounts.any { it > 0 }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (hasAny) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onReset) {
+                    Text("Reset")
+                }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                colors.forEachIndexed { index, paletteColor ->
+                    val amount = amounts[index]
+                    if (amount > 0) {
+                        RecipeDot(
+                            color = paletteColor.color,
+                            count = amount,
+                            onClick = { onColorTap(index) },
+                        )
+                    }
+                }
+            }
+            Text(
+                text = "Tap to remove",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    text = "No colors added yet",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -194,47 +266,60 @@ private fun ColorsBlock(
 }
 
 @Composable
-private fun ColorAmountRow(
-    paletteColor: PaletteColor,
-    amount: Int,
-    onDecrement: () -> Unit,
-    onIncrement: () -> Unit,
+private fun RecipeDot(
+    color: Color,
+    count: Int,
+    onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+    BadgedBox(
+        badge = {
+            Badge(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
+                Text(
+                    text = count.toString(),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        },
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(36.dp)
                 .clip(CircleShape)
-                .background(paletteColor.color)
-                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                .background(color)
+                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                .clickable(onClick = onClick),
         )
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            FilledIconButton(
-                onClick = onDecrement,
-                modifier = Modifier.size(36.dp),
-            ) {
-                Text("−")
-            }
-
-            Text(
-                text = amount.toString(),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-
-            FilledIconButton(
-                onClick = onIncrement,
-                modifier = Modifier.size(36.dp),
-            ) {
-                Text("+")
-            }
-        }
     }
+}
+
+// ── Ad Placeholder ───────────────────────────────────────────────────────────
+
+@Composable
+internal fun AdPlaceholder(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "Ad",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+// ── Utilities ────────────────────────────────────────────────────────────────
+
+/** Return White or Black text depending on which contrasts better with [background]. */
+private fun contrastTextColor(background: Color): Color {
+    val luminance = 0.299f * background.red + 0.587f * background.green + 0.114f * background.blue
+    return if (luminance > 0.5f) Color.Black else Color.White
 }

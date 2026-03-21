@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,6 +44,12 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.rtarik.pcm.platform.readPixelColor
+import org.jetbrains.compose.resources.painterResource
+import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.ic_chevron_up
+import pcm.composeapp.generated.resources.ic_chevron_down
+import pcm.composeapp.generated.resources.ic_chevron_left
+import pcm.composeapp.generated.resources.ic_chevron_right
 import kotlinx.coroutines.delay
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -179,7 +186,7 @@ fun ImageColorPicker(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(4f / 3f)
+                .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(12.dp))
                 .border(1.dp, outlineColor, RoundedCornerShape(12.dp))
                 .onSizeChanged { viewSize = it }
@@ -227,22 +234,21 @@ fun ImageColorPicker(
 private fun DPad(
     onNudge: (dx: Int, dy: Int) -> Unit,
 ) {
-    val buttonSize = 40.dp
+    val buttonSize = 44.dp
+    val iconSize = 26.dp
+    val spacing = 2.dp
 
     @Composable
-    fun DPadButton(label: String, dx: Int, dy: Int) {
+    fun DPadButton(iconRes: org.jetbrains.compose.resources.DrawableResource, contentDescription: String, dx: Int, dy: Int) {
         val interactionSource = remember { MutableInteractionSource() }
         val isPressed by interactionSource.collectIsPressedAsState()
 
-        // Hold-to-repeat with acceleration.
+        // Hold-to-repeat with acceleration (only for sustained press after initial delay).
         LaunchedEffect(isPressed) {
             if (!isPressed) return@LaunchedEffect
-            // First tick is the immediate tap.
-            onNudge(dx, dy)
             delay(REPEAT_INITIAL_DELAY_MS)
             var tick = 0
             while (true) {
-                // Accelerate: increase step and decrease delay over time.
                 val progress = min(tick, REPEAT_ACCEL_TICKS).toFloat() / REPEAT_ACCEL_TICKS
                 val step = 1 + (9 * progress).roundToInt() // 1 → 10
                 val delayMs = REPEAT_INITIAL_DELAY_MS -
@@ -254,29 +260,33 @@ private fun DPad(
         }
 
         Surface(
-            onClick = { /* handled by interactionSource press tracking */ },
+            onClick = { onNudge(dx, dy) },
             interactionSource = interactionSource,
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.size(buttonSize),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = contentDescription,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(iconSize),
                 )
             }
         }
     }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        DPadButton("▲", dx = 0, dy = -1)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(spacing),
+    ) {
+        DPadButton(Res.drawable.ic_chevron_up, "Up", dx = 0, dy = -1)
         Row(horizontalArrangement = Arrangement.spacedBy(buttonSize)) {
-            DPadButton("◀", dx = -1, dy = 0)
-            DPadButton("▶", dx = 1, dy = 0)
+            DPadButton(Res.drawable.ic_chevron_left, "Left", dx = -1, dy = 0)
+            DPadButton(Res.drawable.ic_chevron_right, "Right", dx = 1, dy = 0)
         }
-        DPadButton("▼", dx = 0, dy = 1)
+        DPadButton(Res.drawable.ic_chevron_down, "Down", dx = 0, dy = 1)
     }
 }
 

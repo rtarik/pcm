@@ -23,6 +23,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 import io.github.rtarik.pcm.data.PaletteRepository
 import io.github.rtarik.pcm.data.PaletteRepository.MAX_PALETTE_SIZE
@@ -79,6 +81,10 @@ fun PaletteEditorScreen(
         topBar = {
             TopAppBar(
                 title = { Text(palette.name) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ),
+                modifier = Modifier.shadow(2.dp),
                 navigationIcon = {
                     IconButton(onClick = { handleBack() }) {
                         Icon(
@@ -113,6 +119,7 @@ fun PaletteEditorScreen(
                 Text(
                     text = "Colors",
                     style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
 

@@ -29,7 +29,7 @@ object PaletteRepository {
     /** White and Black colours that every user palette starts with. */
     val mandatoryColors = listOf(
         PaletteColor(Color(0xFFFFFFFF)), // White
-        PaletteColor(Color(0xFF1A1A1A)), // Black
+        PaletteColor(Color(0xFF101010)), // Black
     )
 
     private var initialised = false

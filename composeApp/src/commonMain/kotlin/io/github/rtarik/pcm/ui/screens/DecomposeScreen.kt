@@ -1,7 +1,11 @@
 package io.github.rtarik.pcm.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -24,10 +29,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.rtarik.pcm.data.PaletteRepository
@@ -50,6 +56,10 @@ import io.github.rtarik.pcm.model.PaletteColor
 import io.github.rtarik.pcm.ui.components.ColorPickerSheet
 import io.github.rtarik.pcm.ui.viewmodel.DecomposeViewModel
 import io.github.rtarik.pcm.ui.viewmodel.DecomposeViewModelFactory
+import org.jetbrains.compose.resources.painterResource
+import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.ic_arrow_down
+import pcm.composeapp.generated.resources.ic_arrow_up
 
 @Composable
 fun DecomposeScreen(
@@ -58,30 +68,48 @@ fun DecomposeScreen(
 ) {
     var showColorPicker by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = modifier
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        PaletteSelector(
-            palettes = PaletteRepository.palettes,
-            selected = viewModel.selectedPalette,
-            onSelected = { viewModel.selectPalette(it) },
-        )
+    Column(modifier = modifier.padding(horizontal = 16.dp)) {
+        // Scrollable content area.
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            // Palette selector.
+            PaletteSelector(
+                palettes = PaletteRepository.palettes,
+                selected = viewModel.selectedPalette,
+                onSelected = { viewModel.selectPalette(it) },
+            )
 
-        TargetColorSection(
-            color = viewModel.inputColor,
-            onPickColor = { showColorPicker = true },
-            onClear = { viewModel.clearColor() },
-        )
+            // Target color strip + pick button.
+            TargetColorRow(
+                color = viewModel.inputColor,
+                onPickColor = { showColorPicker = true },
+                onClear = { viewModel.clearColor() },
+            )
 
-        DecompositionResults(
-            result = viewModel.decompositionResult,
-            isComputing = viewModel.isComputing,
-            palette = viewModel.selectedPalette,
-            targetColor = viewModel.inputColor,
-        )
+            // Solve button.
+            SolveButton(
+                enabled = viewModel.inputColor != null && viewModel.isDirty,
+                isComputing = viewModel.isComputing,
+                onSolve = { viewModel.solve() },
+            )
+
+            // Results — expandable cards.
+            if (viewModel.decompositionResult != null && viewModel.inputColor != null) {
+                DecompositionResults(
+                    result = viewModel.decompositionResult!!,
+                    palette = viewModel.selectedPalette,
+                    targetColor = viewModel.inputColor!!,
+                )
+            }
+        }
+
+        // Fixed ad at bottom.
+        AdPlaceholder(modifier = Modifier.padding(vertical = 8.dp))
     }
 
     if (showColorPicker) {
@@ -106,187 +134,171 @@ private fun PaletteSelector(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    Column {
-        Text(
-            text = "Select Palette",
-            style = MaterialTheme.typography.titleMedium,
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+    ) {
+        OutlinedTextField(
+            value = selected.name,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Palette") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
-        ExposedDropdownMenuBox(
+        ExposedDropdownMenu(
             expanded = expanded,
-            onExpandedChange = { expanded = it },
-            modifier = Modifier.padding(top = 8.dp),
+            onDismissRequest = { expanded = false },
         ) {
-            OutlinedTextField(
-                value = selected.name,
-                onValueChange = {},
-                readOnly = true,
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-            )
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-            ) {
-                palettes.forEach { palette ->
-                    DropdownMenuItem(
-                        text = { Text(palette.name) },
-                        onClick = {
-                            onSelected(palette)
-                            expanded = false
-                        },
-                    )
-                }
+            palettes.forEach { palette ->
+                DropdownMenuItem(
+                    text = { Text(palette.name) },
+                    onClick = {
+                        onSelected(palette)
+                        expanded = false
+                    },
+                )
             }
         }
     }
 }
 
-// ─── Target Color Section ───────────────────────────────────────────────────
+// ─── Target Color Row ──────────────────────────────────────────────────────
 
 @Composable
-private fun TargetColorSection(
+private fun TargetColorRow(
     color: Color?,
     onPickColor: () -> Unit,
     onClear: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = "Target Color",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = "Target Color",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            if (color != null) {
-                OutlinedButton(onClick = onClear) {
-                    Text("Clear")
-                }
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(color ?: Color.LightGray)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = color?.toHexString() ?: "",
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (color != null) contrastTextColor(color) else Color.Unspecified,
-                textAlign = TextAlign.Center,
-            )
-        }
-
-        OutlinedButton(
-            onClick = onPickColor,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(if (color == null) "Pick Color" else "Change Color")
-        }
-    }
-}
-
-// ─── Decomposition Results ──────────────────────────────────────────────────
-
-@Composable
-private fun DecompositionResults(
-    result: DecompositionResult?,
-    isComputing: Boolean,
-    palette: Palette,
-    targetColor: Color?,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            text = "Decomposition",
-            style = MaterialTheme.typography.titleMedium,
-        )
-
-        when {
-            isComputing -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator()
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            text = "Finding best decomposition\u2026",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-
-            result == null || targetColor == null -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
+            // Color preview strip.
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(color ?: MaterialTheme.colorScheme.surfaceVariant)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (color != null) {
                     Text(
-                        text = "Pick a color to see its decomposition",
+                        text = color.toHexString(),
                         style = MaterialTheme.typography.bodyMedium,
+                        color = contrastTextColor(color),
+                    )
+                } else {
+                    Text(
+                        text = "No color selected",
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
-            else -> {
-                // Best Match (always shown first).
-                SolutionCard(
-                    label = "Best Match",
-                    solution = result.mostAccurate,
-                    paletteColors = palette.colors,
-                    targetColor = targetColor,
-                )
+            // Pick / Change button.
+            OutlinedButton(onClick = onPickColor) {
+                Text(if (color == null) "Pick" else "Change")
+            }
 
-                // Best Practical (only if different and within 5% of most accurate).
-                val practical = result.bestPractical
-                if (practical != null) {
-                    SolutionCard(
-                        label = "Best Practical",
-                        solution = practical,
-                        paletteColors = palette.colors,
-                        targetColor = targetColor,
-                    )
+            // Clear button.
+            if (color != null) {
+                TextButton(onClick = onClear) {
+                    Text("Clear")
                 }
             }
         }
     }
 }
 
+// ─── Solve Button ──────────────────────────────────────────────────────────
+
 @Composable
-private fun SolutionCard(
+private fun SolveButton(
+    enabled: Boolean,
+    isComputing: Boolean,
+    onSolve: () -> Unit,
+) {
+    Button(
+        onClick = onSolve,
+        enabled = enabled && !isComputing,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        if (isComputing) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text("Solving…")
+        } else {
+            Text("Solve")
+        }
+    }
+}
+
+// ─── Decomposition Results ─────────────────────────────────────────────────
+
+@Composable
+private fun DecompositionResults(
+    result: DecompositionResult,
+    palette: Palette,
+    targetColor: Color,
+) {
+    // Best Match — always shown.
+    ExpandableSolutionCard(
+        label = "Best Match",
+        solution = result.mostAccurate,
+        paletteColors = palette.colors,
+        targetColor = targetColor,
+    )
+
+    // Best Practical — only if different.
+    val practical = result.bestPractical
+    if (practical != null) {
+        ExpandableSolutionCard(
+            label = "Best Practical",
+            solution = practical,
+            paletteColors = palette.colors,
+            targetColor = targetColor,
+        )
+    }
+}
+
+@Composable
+private fun ExpandableSolutionCard(
     label: String,
     solution: DecompositionSolution,
     paletteColors: List<PaletteColor>,
     targetColor: Color,
 ) {
+    var expanded by remember { mutableStateOf(false) }
+
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { expanded = !expanded },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
         ),
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            // Header: label + match badge.
+        Column(modifier = Modifier.padding(12.dp)) {
+            // Collapsed: summary row with badge, color swatches, ratio bar.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -297,16 +309,46 @@ private fun SolutionCard(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
-                MatchBadge(matchPercentage = solution.matchPercentage)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MatchBadge(matchPercentage = solution.matchPercentage)
+                    Icon(
+                        painter = painterResource(
+                            if (expanded) Res.drawable.ic_arrow_up else Res.drawable.ic_arrow_down,
+                        ),
+                        contentDescription = if (expanded) "Collapse" else "Expand",
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
-            // Target vs Result colour swatches.
-            ColorComparison(
-                targetColor = targetColor,
-                resultColor = solution.mixedColor,
-            )
+            Spacer(Modifier.height(8.dp))
 
-            // Ratio bar.
+            // Color comparison: target vs result.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ColorSwatch(
+                    label = "Target",
+                    color = targetColor,
+                    modifier = Modifier.weight(1f),
+                )
+                Text("→", style = MaterialTheme.typography.titleMedium)
+                ColorSwatch(
+                    label = "Result",
+                    color = solution.mixedColor,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            // Ratio bar — always visible.
             if (solution.parts.any { it > 0 }) {
                 RatioBar(
                     parts = solution.parts,
@@ -314,17 +356,63 @@ private fun SolutionCard(
                 )
             }
 
-            // Colour breakdown list.
-            val totalParts = solution.parts.sum()
-            for (i in solution.parts.indices) {
-                if (solution.parts[i] > 0) {
-                    ColorBreakdownRow(
-                        color = paletteColors[i],
-                        parts = solution.parts[i],
-                        totalParts = totalParts,
-                    )
+            // Expanded detail: color breakdown rows.
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(),
+                exit = shrinkVertically(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(top = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    val totalParts = solution.parts.sum()
+                    for (i in solution.parts.indices) {
+                        if (solution.parts[i] > 0) {
+                            ColorBreakdownRow(
+                                color = paletteColors[i],
+                                parts = solution.parts[i],
+                                totalParts = totalParts,
+                            )
+                        }
+                    }
                 }
             }
+        }
+    }
+}
+
+// ─── Shared Components ─────────────────────────────────────────────────────
+
+@Composable
+private fun ColorSwatch(
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(36.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(color)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = color.toHexString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = contrastTextColor(color),
+            )
         }
     }
 }
@@ -348,75 +436,6 @@ private fun MatchBadge(matchPercentage: Double) {
             color = Color.White,
             fontWeight = FontWeight.Bold,
         )
-    }
-}
-
-@Composable
-private fun ColorComparison(
-    targetColor: Color,
-    resultColor: Color,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = "Target",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(targetColor)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = targetColor.toHexString(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = contrastTextColor(targetColor),
-                )
-            }
-        }
-
-        Text(
-            text = "\u2192",
-            style = MaterialTheme.typography.titleMedium,
-        )
-
-        Column(
-            modifier = Modifier.weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = "Result",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(resultColor)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = resultColor.toHexString(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = contrastTextColor(resultColor),
-                )
-            }
-        }
     }
 }
 

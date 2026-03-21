@@ -32,16 +32,26 @@ class DecomposeViewModel : ViewModel() {
     var isComputing by mutableStateOf(false)
         private set
 
+    /** True when input has changed since the last solve. */
+    var isDirty by mutableStateOf(false)
+        private set
+
     private var computeJob: Job? = null
 
     fun selectPalette(palette: Palette) {
         selectedPalette = palette
-        recompute()
+        computeJob?.cancel()
+        decompositionResult = null
+        isComputing = false
+        isDirty = inputColor != null
     }
 
     fun setColor(color: Color) {
         inputColor = color
-        recompute()
+        computeJob?.cancel()
+        decompositionResult = null
+        isComputing = false
+        isDirty = true
     }
 
     fun clearColor() {
@@ -49,23 +59,20 @@ class DecomposeViewModel : ViewModel() {
         inputColor = null
         decompositionResult = null
         isComputing = false
+        isDirty = false
     }
 
-    private fun recompute() {
-        val color = inputColor ?: run {
-            decompositionResult = null
-            isComputing = false
-            return
-        }
-        val palette = selectedPalette
+    fun solve() {
+        val color = inputColor ?: return
 
         computeJob?.cancel()
         isComputing = true
         decompositionResult = null
+        isDirty = false
 
         computeJob = viewModelScope.launch {
             val result = withContext(Dispatchers.Default) {
-                ColorDecomposer.decompose(color, palette)
+                ColorDecomposer.decompose(color, selectedPalette)
             }
             decompositionResult = result
             isComputing = false
