@@ -11,21 +11,21 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun BottomNavBar(
-    currentScreen: Screen,
-    onScreenSelected: (Screen) -> Unit,
+    currentTab: Screen.Tab,
+    onTabSelected: (Screen.Tab) -> Unit,
 ) {
     NavigationBar {
-        Screen.all.forEach { screen ->
+        Screen.Tab.all.forEach { tab ->
             NavigationBarItem(
-                selected = currentScreen == screen,
-                onClick = { onScreenSelected(screen) },
+                selected = currentTab == tab,
+                onClick = { onTabSelected(tab) },
                 icon = {
                     Icon(
-                        painter = painterResource(screen.iconRes),
-                        contentDescription = stringResource(screen.labelRes),
+                        painter = painterResource(tab.iconRes),
+                        contentDescription = stringResource(tab.labelRes),
                     )
                 },
-                label = { Text(stringResource(screen.labelRes)) },
+                label = { Text(stringResource(tab.labelRes)) },
             )
         }
     }

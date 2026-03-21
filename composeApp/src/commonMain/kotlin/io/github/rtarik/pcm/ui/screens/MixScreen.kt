@@ -36,7 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import io.github.rtarik.pcm.data.defaultPalettes
+import io.github.rtarik.pcm.data.PaletteRepository
 import io.github.rtarik.pcm.mixing.toHexString
 import io.github.rtarik.pcm.model.Palette
 import io.github.rtarik.pcm.model.PaletteColor
@@ -53,7 +53,7 @@ fun MixScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         PaletteSelector(
-            palettes = defaultPalettes,
+            palettes = PaletteRepository.palettes,
             selected = viewModel.selectedPalette,
             onSelected = { viewModel.selectPalette(it) },
         )

@@ -7,17 +7,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
-import io.github.rtarik.pcm.data.defaultPalettes
+import io.github.rtarik.pcm.data.PaletteRepository
 import io.github.rtarik.pcm.mixing.SubtractiveMixer
 import io.github.rtarik.pcm.model.Palette
 import kotlin.reflect.KClass
 
 class MixViewModel : ViewModel() {
 
-    var selectedPalette by mutableStateOf(defaultPalettes.first())
+    var selectedPalette by mutableStateOf(PaletteRepository.palettes.first())
         private set
 
-    var amounts by mutableStateOf(List(defaultPalettes.first().colors.size) { 0 })
+    var amounts by mutableStateOf(List(PaletteRepository.palettes.first().colors.size) { 0 })
         private set
 
     val mixedColor: Color?

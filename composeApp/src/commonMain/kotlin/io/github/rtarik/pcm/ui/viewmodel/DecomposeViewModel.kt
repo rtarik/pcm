@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import io.github.rtarik.pcm.data.defaultPalettes
+import io.github.rtarik.pcm.data.PaletteRepository
 import io.github.rtarik.pcm.mixing.ColorDecomposer
 import io.github.rtarik.pcm.mixing.DecompositionResult
 import io.github.rtarik.pcm.model.Palette
@@ -20,7 +20,7 @@ import kotlin.reflect.KClass
 
 class DecomposeViewModel : ViewModel() {
 
-    var selectedPalette by mutableStateOf(defaultPalettes.first())
+    var selectedPalette by mutableStateOf(PaletteRepository.palettes.first())
         private set
 
     var inputColor: Color? by mutableStateOf(null)
