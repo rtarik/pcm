@@ -60,6 +60,7 @@ import org.jetbrains.compose.resources.painterResource
 import pcm.composeapp.generated.resources.Res
 import pcm.composeapp.generated.resources.ic_arrow_down
 import pcm.composeapp.generated.resources.ic_arrow_up
+import pcm.composeapp.generated.resources.ic_info
 
 @Composable
 fun DecomposeScreen(
@@ -275,6 +276,40 @@ private fun DecompositionResults(
             solution = practical,
             paletteColors = palette.colors,
             targetColor = targetColor,
+        )
+    }
+
+    // Tip when match is poor — palette limitation, not a bug.
+    if (result.mostAccurate.matchPercentage < 90.0) {
+        LowMatchTip()
+    }
+}
+
+@Composable
+private fun LowMatchTip() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                shape = RoundedCornerShape(10.dp),
+            )
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(
+            painter = painterResource(Res.drawable.ic_info),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = "Not all colors can be mixed from a given palette. " +
+                "Try switching to a different palette to get closer.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

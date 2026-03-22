@@ -1,6 +1,7 @@
 package io.github.rtarik.pcm.mixing
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import io.github.rtarik.pcm.model.Palette
 import io.github.rtarik.pcm.model.PaletteColor
 import kotlin.math.pow
@@ -9,112 +10,186 @@ import kotlin.math.sqrt
 /**
  * Decomposes a target colour into weighted palette components.
  *
- * Strategy:
- * - For palettes ≤ [BRUTE_FORCE_PALETTE_LIMIT] colours, every subset of
- *   2..min(n, [MAX_COLORS_IN_MIX]) colours is tried exhaustively.
- * - For larger palettes, NNLS pre-selects the top [BRUTE_FORCE_PALETTE_LIMIT]
- *   candidates, then the same exhaustive search runs on those.
- * - For each colour subset, every integer ratio with total parts in
- *   [k .. MAX_TOTAL_PARTS] is evaluated by mixing via the same model as
- *   [SubtractiveMixer] (weighted geometric mean in linear RGB) and scoring
- *   with Delta E in CIELAB.
- * - Computation stops early when a perfect match (Delta E < 0.5) is found.
+ * Hybrid algorithm:
+ *
+ * **Phase 1 — NNLS continuous solve + ratio refinement:**
+ * Solves for continuous weights in log-linear RGB space using NNLS, identifying
+ * which palette colours contribute. Then searches integer ratios (total parts
+ * 2…[MAX_RATIO_SEARCH]) using smart rounding of the continuous weights. This
+ * handles high-ratio mixes like 98:1:1 effortlessly.
+ *
+ * **Phase 2 — Exhaustive subset fallback:**
+ * If Phase 1 didn't find a perfect match, tries all pairs, triples, and quads
+ * from the full palette, each with NNLS + ratio search. Sizes 5–6 are only
+ * explored via NNLS-suggested candidates from Phase 1.
+ *
+ * Scoring uses Delta E (CIE76) in CIELAB. Early termination on perfect match
+ * (Delta E < [PERFECT_MATCH_DELTA_E]).
  */
 object ColorDecomposer {
 
-    private const val MAX_TOTAL_PARTS = 20
+    private const val MAX_RATIO_SEARCH = 200
     private const val MAX_COLORS_IN_MIX = 6
-    private const val BRUTE_FORCE_PALETTE_LIMIT = 8
+    private const val NNLS_TOP_K = 8
     private const val PERFECT_MATCH_DELTA_E = 0.5
-
-    /** sRGB → linear, must match [SubtractiveMixer]. */
     private const val EPSILON = 0.005
 
     // ── Public API ──────────────────────────────────────────────────────────
 
     fun decompose(target: Color, palette: Palette): DecompositionResult {
         val paletteColors = palette.colors
-        if (paletteColors.isEmpty()) {
-            return emptyResult(target)
-        }
+        if (paletteColors.isEmpty()) return emptyResult(target)
 
-        // Precompute log-linear values for fast inline mixing.
         val logLinears = paletteColors.map { precomputeLogLinear(it.color) }
         val targetLab = srgbToLab(target)
+        val targetLL = precomputeLogLinear(target)
 
-        // Choose candidate indices.
-        val candidates = if (paletteColors.size <= BRUTE_FORCE_PALETTE_LIMIT) {
-            paletteColors.indices.toList()
-        } else {
-            nnlsCandidates(target, paletteColors, logLinears)
-        }
-
-        // Track best solution per colour count.
-        val bestByCount = mutableMapOf<Int, ScoredSolution>()
         var overallBest: ScoredSolution? = null
-        var foundPerfect = false
+        val bestByCount = mutableMapOf<Int, ScoredSolution>()
 
-        val maxK = minOf(candidates.size, MAX_COLORS_IN_MIX)
-
-        for (k in 2..maxK) {
-            if (foundPerfect) break
-
-            forEachCombination(candidates, k) { subset ->
-                if (foundPerfect) return@forEachCombination
-
-                val subsetLogLinears = Array(k) { logLinears[subset[it]] }
-                val currentParts = IntArray(k)
-
-                for (totalParts in k..MAX_TOTAL_PARTS) {
-                    if (foundPerfect) break
-
-                    enumeratePartitions(currentParts, 0, totalParts, k) { parts ->
-                        if (foundPerfect) return@enumeratePartitions
-
-                        val mixed = mixInline(subsetLogLinears, parts, totalParts)
-                        val mixedLab = srgbToLab(mixed)
-                        val deltaE = deltaE(targetLab, mixedLab)
-
-                        val current = overallBest
-                        if (current == null || deltaE < current.deltaE) {
-                            val solution = buildFullParts(paletteColors.size, subset, parts)
-                            val scored = ScoredSolution(solution, mixed, k, deltaE)
-                            overallBest = scored
-
-                            val existing = bestByCount[k]
-                            if (existing == null || deltaE < existing.deltaE) {
-                                bestByCount[k] = scored
-                            }
-
-                            if (deltaE < PERFECT_MATCH_DELTA_E) {
-                                foundPerfect = true
-                            }
-                        } else {
-                            // Still track per-count best even if not overall best.
-                            val existing = bestByCount[k]
-                            if (existing == null || deltaE < existing.deltaE) {
-                                val solution = buildFullParts(paletteColors.size, subset, parts)
-                                bestByCount[k] = ScoredSolution(solution, mixed, k, deltaE)
-                            }
-                        }
-                    }
-                }
+        fun updateBest(scored: ScoredSolution) {
+            val k = scored.colorCount
+            if (overallBest == null || scored.deltaE < overallBest!!.deltaE) {
+                overallBest = scored
+            }
+            val existing = bestByCount[k]
+            if (existing == null || scored.deltaE < existing.deltaE) {
+                bestByCount[k] = scored
             }
         }
 
+        val targetArgb = target.toArgb()
+
+        // Only stop globally on a verified exact ARGB match (deltaE == 0.0).
+        fun isPerfect() = overallBest?.deltaE == 0.0
+
+        fun trySubset(subset: IntArray) {
+            if (isPerfect()) return
+            val k = subset.size
+            val subLL = Array(k) { logLinears[subset[it]] }
+
+            // Solve continuous weights via NNLS for this subset.
+            val weights = solveContinuousForSubset(targetLL, subLL) ?: return
+
+            // Ratio search: for each total N, smart-round weights to integers.
+            for (n in k..MAX_RATIO_SEARCH) {
+                if (isPerfect()) return
+                val parts = smartRound(weights, n, k)
+                if (parts.any { it < 1 }) continue // totalN < k
+
+                val mixed = mixInline(subLL, parts, n)
+                var dE = deltaE(targetLab, srgbToLab(mixed))
+
+                // For promising candidates, verify with SubtractiveMixer (cheap).
+                if (dE < 2.0) {
+                    val subsetColors = subset.map { paletteColors[it] }
+                    val verified = SubtractiveMixer.mix(subsetColors, parts.toList())
+                    if (verified != null && verified.toArgb() == targetArgb) {
+                        dE = 0.0 // verified exact match
+                    }
+                }
+
+                updateBest(
+                    ScoredSolution(
+                        parts = buildFullParts(paletteColors.size, subset, parts),
+                        mixedColor = mixed,
+                        colorCount = k,
+                        deltaE = dE,
+                    )
+                )
+                if (dE < PERFECT_MATCH_DELTA_E) return
+            }
+        }
+
+        // ── Check single-colour matches ──────────────────────────────────────
+
+        for (i in paletteColors.indices) {
+            val parts = IntArray(paletteColors.size).also { it[i] = 1 }
+            if (paletteColors[i].color.toArgb() == targetArgb) {
+                // Exact ARGB → verified perfect, stop immediately.
+                updateBest(ScoredSolution(parts, paletteColors[i].color, 1, 0.0))
+                return buildResult(overallBest!!, bestByCount, paletteColors)
+            }
+            // Also register close single-colour matches (real Delta E, won't
+            // trigger isPerfect) so they remain as fallback candidates.
+            val dE = deltaE(targetLab, srgbToLab(paletteColors[i].color))
+            if (dE < PERFECT_MATCH_DELTA_E) {
+                updateBest(ScoredSolution(parts, paletteColors[i].color, 1, dE))
+            }
+        }
+        if (isPerfect()) return buildResult(overallBest!!, bestByCount, paletteColors)
+
+        // ── Phase 1: NNLS on full palette → subsets of top candidates ───────
+
+        val fullWeights = solveNnlsFull(targetLL, logLinears)
+        // For small palettes, include ALL colours as candidates because NNLS
+        // may zero-out colours that are actually needed. Cost is negligible.
+        val topCandidates = if (paletteColors.size <= NNLS_TOP_K) {
+            paletteColors.indices.toList()
+        } else {
+            fullWeights.indices
+                .filter { fullWeights[it] > 1e-6 }
+                .sortedByDescending { fullWeights[it] }
+                .take(NNLS_TOP_K)
+        }
+
+        for (k in 2..minOf(topCandidates.size, MAX_COLORS_IN_MIX)) {
+            if (isPerfect()) break
+            forEachCombination(topCandidates, k) { subset ->
+                trySubset(subset)
+            }
+        }
+        if (isPerfect()) return buildResult(overallBest!!, bestByCount, paletteColors)
+
+        // ── Phase 2: Exhaustive pairs from full palette ─────────────────────
+
+        val allIndices = paletteColors.indices.toList()
+
+        forEachCombination(allIndices, 2) { subset ->
+            trySubset(subset)
+        }
+        if (isPerfect()) return buildResult(overallBest!!, bestByCount, paletteColors)
+
+        // ── Phase 3: Exhaustive triples ─────────────────────────────────────
+
+        forEachCombination(allIndices, 3) { subset ->
+            trySubset(subset)
+        }
+        if (isPerfect()) return buildResult(overallBest!!, bestByCount, paletteColors)
+
+        // ── Phase 4: Exhaustive quads ───────────────────────────────────────
+
+        forEachCombination(allIndices, 4) { subset ->
+            trySubset(subset)
+        }
+        if (isPerfect()) return buildResult(overallBest!!, bestByCount, paletteColors)
+
+        // ── Phase 5: Exhaustive quints ────────────────────────────────────
+
+        forEachCombination(allIndices, 5) { subset ->
+            trySubset(subset)
+        }
+
         val best = overallBest ?: return emptyResult(target)
+        return buildResult(best, bestByCount, paletteColors)
+    }
 
+    // ── Result building ───────────────────────────────────────────────────────
+
+    private fun buildResult(
+        best: ScoredSolution,
+        bestByCount: Map<Int, ScoredSolution>,
+        paletteColors: List<PaletteColor>,
+    ): DecompositionResult {
         val mostAccurate = best.toSolution(paletteColors)
-
-        // Best practical: fewest colours within 5 percentage points of most accurate.
         val mostAccuratePct = mostAccurate.matchPercentage
+
         val bestPractical = bestByCount.entries
             .sortedBy { it.key }
             .map { it.value.toSolution(paletteColors) }
             .firstOrNull { it.matchPercentage >= mostAccuratePct - 5.0 }
             ?: mostAccurate
 
-        // Only show best practical if it differs from most accurate.
         val showPractical = bestPractical.colorCount < mostAccurate.colorCount &&
             bestPractical.parts != mostAccurate.parts
 
@@ -122,6 +197,114 @@ object ColorDecomposer {
             mostAccurate = mostAccurate,
             bestPractical = if (showPractical) bestPractical else null,
         )
+    }
+
+    // ── Continuous NNLS solvers ────────────────────────────────────────────────
+
+    /**
+     * Solve NNLS on the full palette to identify candidate colours.
+     * Returns normalised weights (sum to 1).
+     */
+    private fun solveNnlsFull(
+        target: LogLinearColor,
+        logLinears: List<LogLinearColor>,
+    ): DoubleArray {
+        val n = logLinears.size
+        val constraintWeight = 50.0
+        val a = Array(4) { DoubleArray(n) }
+        for (j in 0 until n) {
+            a[0][j] = logLinears[j].r
+            a[1][j] = logLinears[j].g
+            a[2][j] = logLinears[j].b
+            a[3][j] = constraintWeight
+        }
+        val b = doubleArrayOf(target.r, target.g, target.b, constraintWeight)
+
+        val result = NnlsSolver.solve(a, b)
+        val sum = result.x.sum()
+        return if (sum > 1e-12) DoubleArray(n) { result.x[it] / sum }
+        else DoubleArray(n)
+    }
+
+    /**
+     * Solve NNLS for a specific colour subset.
+     * Returns normalised weights or null if no valid solution.
+     */
+    private fun solveContinuousForSubset(
+        target: LogLinearColor,
+        subsetLL: Array<LogLinearColor>,
+    ): DoubleArray? {
+        val k = subsetLL.size
+        val constraintWeight = 50.0
+        val a = Array(4) { DoubleArray(k) }
+        for (j in 0 until k) {
+            a[0][j] = subsetLL[j].r
+            a[1][j] = subsetLL[j].g
+            a[2][j] = subsetLL[j].b
+            a[3][j] = constraintWeight
+        }
+        val b = doubleArrayOf(target.r, target.g, target.b, constraintWeight)
+
+        val result = NnlsSolver.solve(a, b)
+        val sum = result.x.sum()
+        if (sum < 1e-12) return null
+
+        return DoubleArray(k) { result.x[it] / sum }
+    }
+
+    // ── Smart rounding ────────────────────────────────────────────────────────
+
+    /**
+     * Round continuous [weights] to integer parts summing to [totalN],
+     * guaranteeing each part is at least 1.
+     * Uses largest-deficit allocation after assigning the minimum.
+     */
+    private fun smartRound(weights: DoubleArray, totalN: Int, k: Int): IntArray {
+        val parts = IntArray(k)
+        if (totalN < k) return parts // impossible — caller will skip via any < 1
+
+        val ideal = DoubleArray(k) { weights[it] * totalN }
+
+        // Start each at max(1, floor(ideal)).
+        var sum = 0
+        for (i in 0 until k) {
+            parts[i] = maxOf(1, ideal[i].toInt())
+            sum += parts[i]
+        }
+
+        // Add parts to colours with the largest deficit (ideal − actual).
+        while (sum < totalN) {
+            var bestIdx = 0
+            var bestDeficit = Double.NEGATIVE_INFINITY
+            for (i in 0 until k) {
+                val deficit = ideal[i] - parts[i]
+                if (deficit > bestDeficit) {
+                    bestDeficit = deficit
+                    bestIdx = i
+                }
+            }
+            parts[bestIdx]++
+            sum++
+        }
+
+        // Remove parts from colours with the largest excess, keeping min 1.
+        while (sum > totalN) {
+            var bestIdx = -1
+            var bestExcess = Double.NEGATIVE_INFINITY
+            for (i in 0 until k) {
+                if (parts[i] <= 1) continue
+                val excess = parts[i] - ideal[i]
+                if (excess > bestExcess) {
+                    bestExcess = excess
+                    bestIdx = i
+                }
+            }
+            if (bestIdx == -1) break
+            parts[bestIdx]--
+            sum--
+        }
+
+        return parts
     }
 
     // ── Inline mixing (matches SubtractiveMixer exactly) ─────────────────────
@@ -163,36 +346,6 @@ object ColorDecomposer {
         )
     }
 
-    // ── NNLS candidate selection (for large palettes) ────────────────────────
-
-    private fun nnlsCandidates(
-        target: Color,
-        paletteColors: List<PaletteColor>,
-        logLinears: List<LogLinearColor>,
-    ): List<Int> {
-        val n = paletteColors.size
-        val constraintWeight = 50.0
-        val a = Array(4) { DoubleArray(n) }
-        for (j in 0 until n) {
-            a[0][j] = logLinears[j].r; a[1][j] = logLinears[j].g; a[2][j] = logLinears[j].b
-            a[3][j] = constraintWeight
-        }
-        val tLL = precomputeLogLinear(target)
-        val bVec = doubleArrayOf(tLL.r, tLL.g, tLL.b, constraintWeight)
-
-        val result = NnlsSolver.solve(a, bVec)
-        val sum = result.x.sum()
-        val normalised = if (sum > 1e-12) DoubleArray(n) { result.x[it] / sum } else DoubleArray(n)
-
-        val sorted = normalised.indices
-            .sortedByDescending { normalised[it] }
-            .take(BRUTE_FORCE_PALETTE_LIMIT)
-
-        // Ensure we have at least 2 candidates.
-        return if (sorted.size >= 2) sorted
-        else paletteColors.indices.toList().take(BRUTE_FORCE_PALETTE_LIMIT)
-    }
-
     // ── Combinatorics ────────────────────────────────────────────────────────
 
     private inline fun forEachCombination(
@@ -200,8 +353,9 @@ object ColorDecomposer {
         k: Int,
         action: (IntArray) -> Unit,
     ) {
-        val indices = IntArray(k) { it }
         val n = items.size
+        if (k > n) return
+        val indices = IntArray(k) { it }
         while (true) {
             action(IntArray(k) { items[indices[it]] })
 
@@ -211,26 +365,6 @@ object ColorDecomposer {
             if (i < 0) break
             indices[i]++
             for (j in i + 1 until k) indices[j] = indices[j - 1] + 1
-        }
-    }
-
-    private fun enumeratePartitions(
-        parts: IntArray,
-        index: Int,
-        remaining: Int,
-        slots: Int,
-        action: (IntArray) -> Unit,
-    ) {
-        val slotsLeft = slots - index
-        if (slotsLeft == 1) {
-            parts[index] = remaining
-            action(parts)
-            return
-        }
-        val max = remaining - (slotsLeft - 1)
-        for (v in 1..max) {
-            parts[index] = v
-            enumeratePartitions(parts, index + 1, remaining - v, slots, action)
         }
     }
 
