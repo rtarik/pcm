@@ -46,9 +46,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.rtarik.pcm.data.PaletteRepository
+import io.github.rtarik.pcm.data.TubeRepository
 import io.github.rtarik.pcm.mixing.toHexString
 import io.github.rtarik.pcm.model.Palette
 import io.github.rtarik.pcm.model.PaletteColor
+import io.github.rtarik.pcm.ui.ads.AdBanner
 import io.github.rtarik.pcm.ui.viewmodel.MixViewModel
 import io.github.rtarik.pcm.ui.viewmodel.MixViewModelFactory
 
@@ -57,15 +59,13 @@ fun MixScreen(
     modifier: Modifier = Modifier,
     viewModel: MixViewModel = viewModel(factory = MixViewModelFactory),
 ) {
-    Column(
-        modifier = modifier.padding(horizontal = 16.dp),
-    ) {
+    Column(modifier = modifier) {
         // Scrollable content area.
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // Palette selector.
@@ -96,7 +96,9 @@ fun MixScreen(
         }
 
         // Fixed ad at bottom with padding away from interactive content.
-        AdPlaceholder(modifier = Modifier.padding(vertical = 8.dp))
+        if (!TubeRepository.isPro) {
+            AdBanner(modifier = Modifier.padding(vertical = 8.dp))
+        }
     }
 }
 
@@ -292,26 +294,6 @@ private fun RecipeDot(
                 .background(color)
                 .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                 .clickable(onClick = onClick),
-        )
-    }
-}
-
-// ── Ad Placeholder ───────────────────────────────────────────────────────────
-
-@Composable
-internal fun AdPlaceholder(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(50.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = "Ad",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

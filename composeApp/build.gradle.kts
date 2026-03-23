@@ -31,6 +31,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.exifinterface)
+            implementation(libs.play.services.ads)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)

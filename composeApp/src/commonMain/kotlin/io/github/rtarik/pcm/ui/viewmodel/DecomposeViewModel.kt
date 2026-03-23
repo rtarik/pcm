@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import io.github.rtarik.pcm.data.PaletteRepository
+import io.github.rtarik.pcm.data.TubeRepository
 import io.github.rtarik.pcm.mixing.ColorDecomposer
 import io.github.rtarik.pcm.mixing.DecompositionResult
 import io.github.rtarik.pcm.model.Palette
@@ -64,6 +65,7 @@ class DecomposeViewModel : ViewModel() {
 
     fun solve() {
         val color = inputColor ?: return
+        if (!TubeRepository.isPro && !TubeRepository.spend()) return
 
         computeJob?.cancel()
         isComputing = true

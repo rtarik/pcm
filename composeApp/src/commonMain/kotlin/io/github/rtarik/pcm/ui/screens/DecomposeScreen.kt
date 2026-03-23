@@ -53,7 +53,9 @@ import io.github.rtarik.pcm.mixing.DecompositionSolution
 import io.github.rtarik.pcm.mixing.toHexString
 import io.github.rtarik.pcm.model.Palette
 import io.github.rtarik.pcm.model.PaletteColor
+import io.github.rtarik.pcm.data.TubeRepository
 import io.github.rtarik.pcm.ui.components.ColorPickerSheet
+import io.github.rtarik.pcm.ui.components.TubesSheet
 import io.github.rtarik.pcm.ui.viewmodel.DecomposeViewModel
 import io.github.rtarik.pcm.ui.viewmodel.DecomposeViewModelFactory
 import org.jetbrains.compose.resources.painterResource
@@ -68,6 +70,7 @@ fun DecomposeScreen(
     viewModel: DecomposeViewModel = viewModel(factory = DecomposeViewModelFactory),
 ) {
     var showColorPicker by remember { mutableStateOf(false) }
+    var showTubesSheet by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.padding(horizontal = 16.dp)) {
         // Scrollable content area.
@@ -96,7 +99,13 @@ fun DecomposeScreen(
             SolveButton(
                 enabled = viewModel.inputColor != null && viewModel.isDirty,
                 isComputing = viewModel.isComputing,
-                onSolve = { viewModel.solve() },
+                onSolve = {
+                    if (TubeRepository.isPro || TubeRepository.canSpend) {
+                        viewModel.solve()
+                    } else {
+                        showTubesSheet = true
+                    }
+                },
             )
 
             // Results — expandable cards.
@@ -108,9 +117,6 @@ fun DecomposeScreen(
                 )
             }
         }
-
-        // Fixed ad at bottom.
-        AdPlaceholder(modifier = Modifier.padding(vertical = 8.dp))
     }
 
     if (showColorPicker) {
@@ -121,6 +127,10 @@ fun DecomposeScreen(
                 showColorPicker = false
             },
         )
+    }
+
+    if (showTubesSheet) {
+        TubesSheet(onDismiss = { showTubesSheet = false })
     }
 }
 
@@ -211,8 +221,14 @@ private fun TargetColorRow(
             }
 
             // Pick / Change button.
-            OutlinedButton(onClick = onPickColor) {
-                Text(if (color == null) "Pick" else "Change")
+            if (color == null) {
+                Button(onClick = onPickColor) {
+                    Text("Pick")
+                }
+            } else {
+                OutlinedButton(onClick = onPickColor) {
+                    Text("Change")
+                }
             }
 
             // Clear button.

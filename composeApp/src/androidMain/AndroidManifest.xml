@@ -11,6 +11,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <!-- AdMob App ID — update alongside AdConfig.android.kt for production. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-2203428682999544~7417686207" />
+
         <activity
             android:exported="true"
             android:name=".MainActivity">

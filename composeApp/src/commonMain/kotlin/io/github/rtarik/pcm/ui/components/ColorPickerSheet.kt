@@ -42,7 +42,11 @@ import io.github.rtarik.pcm.mixing.toHexString
 import io.github.rtarik.pcm.platform.decodeToImageBitmap
 import io.github.rtarik.pcm.platform.rememberImagePickerLauncher
 
-private enum class InputMethod { HEX, RGB, IMAGE }
+private enum class InputMethod(val label: String) {
+    WHEEL("Wheel"),
+    HEX_RGB("HEX / RGB"),
+    IMAGE("Image"),
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,16 +56,33 @@ fun ColorPickerSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    var inputMethod by rememberSaveable { mutableStateOf(InputMethod.HEX) }
+    var inputMethod by rememberSaveable { mutableStateOf(InputMethod.WHEEL) }
     var hexInput by rememberSaveable { mutableStateOf("") }
     var redInput by rememberSaveable { mutableStateOf("") }
     var greenInput by rememberSaveable { mutableStateOf("") }
     var blueInput by rememberSaveable { mutableStateOf("") }
 
+    /** Update RGB fields from a parsed hex colour. */
+    fun syncRgbFromHex(hex: String) {
+        parseHex(hex)?.let { c ->
+            redInput = (c.red * 255).toInt().toString()
+            greenInput = (c.green * 255).toInt().toString()
+            blueInput = (c.blue * 255).toInt().toString()
+        }
+    }
+
+    /** Update HEX field from the current RGB fields. */
+    fun syncHexFromRgb(r: String, g: String, b: String) {
+        parseRgb(r, g, b)?.let { c ->
+            hexInput = c.toHexString()
+        }
+    }
+
     var capturedImageBytes by remember { mutableStateOf<ByteArray?>(null) }
     var capturedImageBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
     var showPermissionDeniedMessage by remember { mutableStateOf(false) }
     var pickedImageColor by remember { mutableStateOf<Color?>(null) }
+    var wheelColor by remember { mutableStateOf<Color?>(null) }
 
     val imagePickerLauncher = rememberImagePickerLauncher(
         onResult = { bytes ->
@@ -74,8 +95,8 @@ fun ColorPickerSheet(
     )
 
     val parsedColor = when (inputMethod) {
-        InputMethod.HEX -> parseHex(hexInput)
-        InputMethod.RGB -> parseRgb(redInput, greenInput, blueInput)
+        InputMethod.WHEEL -> wheelColor
+        InputMethod.HEX_RGB -> parseHex(hexInput) ?: parseRgb(redInput, greenInput, blueInput)
         InputMethod.IMAGE -> pickedImageColor
     }
 
@@ -105,52 +126,29 @@ fun ColorPickerSheet(
                             count = InputMethod.entries.size,
                         ),
                     ) {
-                        Text(method.name)
+                        Text(method.label)
                     }
                 }
             }
 
             when (inputMethod) {
-                InputMethod.HEX -> {
-                    OutlinedTextField(
-                        value = hexInput,
-                        onValueChange = { hexInput = it },
-                        label = { Text("HEX (e.g. #FF5733)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                InputMethod.WHEEL -> {
+                    ColorWheelPicker(
+                        onColorPicked = { wheelColor = it },
                     )
                 }
 
-                InputMethod.RGB -> {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        OutlinedTextField(
-                            value = redInput,
-                            onValueChange = { redInput = it },
-                            label = { Text("R") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f),
-                        )
-                        OutlinedTextField(
-                            value = greenInput,
-                            onValueChange = { greenInput = it },
-                            label = { Text("G") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f),
-                        )
-                        OutlinedTextField(
-                            value = blueInput,
-                            onValueChange = { blueInput = it },
-                            label = { Text("B") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                InputMethod.HEX_RGB -> {
+                    HexRgbInputContent(
+                        hexInput = hexInput,
+                        onHexChange = { hexInput = it; syncRgbFromHex(it) },
+                        redInput = redInput,
+                        onRedChange = { redInput = it; syncHexFromRgb(it, greenInput, blueInput) },
+                        greenInput = greenInput,
+                        onGreenChange = { greenInput = it; syncHexFromRgb(redInput, it, blueInput) },
+                        blueInput = blueInput,
+                        onBlueChange = { blueInput = it; syncHexFromRgb(redInput, greenInput, it) },
+                    )
                 }
 
                 InputMethod.IMAGE -> {
@@ -199,6 +197,70 @@ fun ColorPickerSheet(
         }
     }
 }
+
+// ── HEX / RGB combined tab ──────────────────────────────────────────────────
+
+@Composable
+private fun HexRgbInputContent(
+    hexInput: String,
+    onHexChange: (String) -> Unit,
+    redInput: String,
+    onRedChange: (String) -> Unit,
+    greenInput: String,
+    onGreenChange: (String) -> Unit,
+    blueInput: String,
+    onBlueChange: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+            value = hexInput,
+            onValueChange = onHexChange,
+            label = { Text("HEX (e.g. #FF5733)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Text(
+            text = "or",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            OutlinedTextField(
+                value = redInput,
+                onValueChange = onRedChange,
+                label = { Text("R") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = greenInput,
+                onValueChange = onGreenChange,
+                label = { Text("G") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = blueInput,
+                onValueChange = onBlueChange,
+                label = { Text("B") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+// ── Image tab ───────────────────────────────────────────────────────────────
 
 @Composable
 private fun ImageInputContent(
@@ -291,4 +353,3 @@ private fun parseRgb(r: String, g: String, b: String): Color? {
     if (ri !in 0..255 || gi !in 0..255 || bi !in 0..255) return null
     return Color(ri, gi, bi)
 }
-
