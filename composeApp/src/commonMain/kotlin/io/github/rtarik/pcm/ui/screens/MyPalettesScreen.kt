@@ -53,9 +53,19 @@ import io.github.rtarik.pcm.model.Palette
 import io.github.rtarik.pcm.model.PaletteColor
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.cd_delete
+import pcm.composeapp.generated.resources.cd_edit_palette
 import pcm.composeapp.generated.resources.ic_delete
 import pcm.composeapp.generated.resources.ic_edit
+import pcm.composeapp.generated.resources.palettes_cancel
+import pcm.composeapp.generated.resources.palettes_create
+import pcm.composeapp.generated.resources.palettes_default
+import pcm.composeapp.generated.resources.palettes_deleted
+import pcm.composeapp.generated.resources.palettes_new_palette
+import pcm.composeapp.generated.resources.palettes_palette_name
+import pcm.composeapp.generated.resources.palettes_undo
 import kotlin.math.roundToInt
 
 /** Width of the revealed delete button. */
@@ -88,6 +98,8 @@ fun MyPalettesScreen(
                     onEdit = null,
                 )
             } else {
+                val deletedMessage = stringResource(Res.string.palettes_deleted, palette.name)
+                val undoLabel = stringResource(Res.string.palettes_undo)
                 SwipeablePaletteCard(
                     palette = palette,
                     onEdit = { onEditPalette(palette.id) },
@@ -97,8 +109,8 @@ fun MyPalettesScreen(
                         PaletteRepository.deletePalette(palette.id)
                         scope.launch {
                             val result = snackbarHostState.showSnackbar(
-                                message = "\"${deletedPalette.name}\" deleted",
-                                actionLabel = "Undo",
+                                message = deletedMessage,
+                                actionLabel = undoLabel,
                                 duration = SnackbarDuration.Short,
                             )
                             if (result == SnackbarResult.ActionPerformed) {
@@ -158,7 +170,7 @@ private fun SwipeablePaletteCard(
         ) {
             Icon(
                 painter = painterResource(Res.drawable.ic_delete),
-                contentDescription = "Delete",
+                contentDescription = stringResource(Res.string.cd_delete),
                 tint = MaterialTheme.colorScheme.error,
             )
         }
@@ -215,12 +227,12 @@ private fun CreatePaletteDialog(
 
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Palette") },
+        title = { Text(stringResource(Res.string.palettes_new_palette)) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Palette Name") },
+                label = { Text(stringResource(Res.string.palettes_palette_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -230,12 +242,12 @@ private fun CreatePaletteDialog(
                 onClick = { onCreate(name.trim()) },
                 enabled = name.isNotBlank(),
             ) {
-                Text("Create")
+                Text(stringResource(Res.string.palettes_create))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(Res.string.palettes_cancel))
             }
         },
     )
@@ -269,7 +281,7 @@ private fun PaletteCard(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         ) {
                             Text(
-                                text = "Default",
+                                text = stringResource(Res.string.palettes_default),
                                 modifier = Modifier.padding(horizontal = 4.dp),
                             )
                         }
@@ -280,7 +292,7 @@ private fun PaletteCard(
                     IconButton(onClick = onEdit) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_edit),
-                            contentDescription = "Edit palette",
+                            contentDescription = stringResource(Res.string.cd_edit_palette),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }

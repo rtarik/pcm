@@ -25,6 +25,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import io.github.rtarik.pcm.data.TubeRepository
+import org.jetbrains.compose.resources.stringResource
+import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.upgrade_claim_button
+import pcm.composeapp.generated.resources.upgrade_claim_description
+import pcm.composeapp.generated.resources.upgrade_enjoy_pro
+import pcm.composeapp.generated.resources.upgrade_pro_claimed
+import pcm.composeapp.generated.resources.upgrade_progress
+import pcm.composeapp.generated.resources.upgrade_ready_to_claim
+import pcm.composeapp.generated.resources.upgrade_to_go
+import pcm.composeapp.generated.resources.upgrade_to_infinity
 
 private val tubeBlue = Color(0xFF5B92BD)
 
@@ -56,16 +66,16 @@ actual fun TubesSheetUpgradeSection(onUpgraded: () -> Unit) {
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = if (claimed) "Pro version claimed!" else "Upgrade to \u221E",
+                text = if (claimed) stringResource(Res.string.upgrade_pro_claimed) else stringResource(Res.string.upgrade_to_infinity),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = if (claimed)
-                    "Enjoy unlimited tubes \u2022 No ads"
+                    stringResource(Res.string.upgrade_enjoy_pro)
                 else
-                    "Claim \u221E tubes and ad-free experience\nafter watching $threshold videos.",
+                    stringResource(Res.string.upgrade_claim_description, threshold),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -93,12 +103,12 @@ actual fun TubesSheetUpgradeSection(onUpgraded: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "$refills / $threshold videos",
+                    text = stringResource(Res.string.upgrade_progress, refills, threshold),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = if (canClaim) "Ready to claim!" else "${threshold - refills} to go",
+                    text = if (canClaim) stringResource(Res.string.upgrade_ready_to_claim) else stringResource(Res.string.upgrade_to_go, threshold - refills),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = if (canClaim) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (canClaim) tubeBlue else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -119,7 +129,7 @@ actual fun TubesSheetUpgradeSection(onUpgraded: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = tubeBlue),
             ) {
                 Text(
-                    text = "Claim \u221E Version",
+                    text = stringResource(Res.string.upgrade_claim_button),
                     fontWeight = FontWeight.Bold,
                 )
             }

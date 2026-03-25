@@ -50,10 +50,15 @@ import io.github.rtarik.pcm.ui.screens.MixScreen
 import io.github.rtarik.pcm.ui.screens.MyPalettesScreen
 import io.github.rtarik.pcm.ui.screens.PaletteEditorScreen
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.app_title
+import pcm.composeapp.generated.resources.cd_create_palette
+import pcm.composeapp.generated.resources.cd_tubes
 import pcm.composeapp.generated.resources.ic_add
 import pcm.composeapp.generated.resources.ic_app_logo
 import pcm.composeapp.generated.resources.ic_tube
+import pcm.composeapp.generated.resources.snackbar_pro_unlocked
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,6 +73,7 @@ fun App() {
         /** Tracks whether the user just upgraded during this session (for animation + snackbar). */
         var justUpgraded by remember { mutableStateOf(false) }
         val chipScale = remember { Animatable(1f) }
+        val proUnlockedMessage = stringResource(Res.string.snackbar_pro_unlocked)
 
         // Pulse animation + snackbar after upgrade.
         LaunchedEffect(justUpgraded) {
@@ -87,7 +93,7 @@ fun App() {
                     stiffness = Spring.StiffnessMedium,
                 ),
             )
-            snackbarHostState.showSnackbar("Pro unlocked! Enjoy unlimited tubes \u2022 No ads")
+            snackbarHostState.showSnackbar(proUnlockedMessage)
             justUpgraded = false
         }
 
@@ -97,7 +103,7 @@ fun App() {
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
                         TopAppBar(
-                            title = { Text("Paint Mixer") },
+                            title = { Text(stringResource(Res.string.app_title)) },
                             navigationIcon = {
                                 Image(
                                     painter = painterResource(Res.drawable.ic_app_logo),
@@ -135,7 +141,7 @@ fun App() {
                                     Spacer(Modifier.width(3.dp))
                                     Icon(
                                         painter = painterResource(Res.drawable.ic_tube),
-                                        contentDescription = "Tubes",
+                                        contentDescription = stringResource(Res.string.cd_tubes),
                                         modifier = Modifier.size(width = 10.dp, height = 18.dp),
                                         tint = tubeBlue,
                                     )
@@ -164,7 +170,7 @@ fun App() {
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_add),
-                                    contentDescription = "Create palette",
+                                    contentDescription = stringResource(Res.string.cd_create_palette),
                                 )
                             }
                         }

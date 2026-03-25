@@ -21,6 +21,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.rtarik.pcm.data.TubeRepository
 import io.github.rtarik.pcm.ui.billing.StoreKitHelper
+import org.jetbrains.compose.resources.stringResource
+import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.upgrade_enjoy_pro
+import pcm.composeapp.generated.resources.upgrade_no_ads_unlimited
+import pcm.composeapp.generated.resources.upgrade_pro_unlocked
+import pcm.composeapp.generated.resources.upgrade_restore_purchases
+import pcm.composeapp.generated.resources.upgrade_to_infinity
 
 /**
  * iOS: "Upgrade to ∞" card with $3 in-app purchase + restore link.
@@ -39,13 +46,13 @@ actual fun TubesSheetUpgradeSection(onUpgraded: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Pro version unlocked!",
+                    text = stringResource(Res.string.upgrade_pro_unlocked),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Enjoy unlimited tubes \u2022 No ads",
+                    text = stringResource(Res.string.upgrade_enjoy_pro),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -73,13 +80,13 @@ actual fun TubesSheetUpgradeSection(onUpgraded: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Upgrade to \u221E",
+                text = stringResource(Res.string.upgrade_to_infinity),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "No ads \u2022 Unlimited tubes",
+                text = stringResource(Res.string.upgrade_no_ads_unlimited),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -95,7 +102,7 @@ actual fun TubesSheetUpgradeSection(onUpgraded: () -> Unit) {
     Spacer(Modifier.height(10.dp))
 
     Text(
-        text = "Restore Purchases",
+        text = stringResource(Res.string.upgrade_restore_purchases),
         style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.Medium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

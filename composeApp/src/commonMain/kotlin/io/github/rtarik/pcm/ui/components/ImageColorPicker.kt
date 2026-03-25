@@ -45,7 +45,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.rtarik.pcm.platform.readPixelColor
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.cd_down
+import pcm.composeapp.generated.resources.cd_image_color_picking
+import pcm.composeapp.generated.resources.cd_left
+import pcm.composeapp.generated.resources.cd_right
+import pcm.composeapp.generated.resources.cd_up
 import pcm.composeapp.generated.resources.ic_chevron_up
 import pcm.composeapp.generated.resources.ic_chevron_down
 import pcm.composeapp.generated.resources.ic_chevron_left
@@ -207,7 +213,7 @@ fun ImageColorPicker(
         ) {
             Image(
                 bitmap = imageBitmap,
-                contentDescription = "Image for color picking",
+                contentDescription = stringResource(Res.string.cd_image_color_picking),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.matchParentSize(),
             )
@@ -281,12 +287,12 @@ private fun DPad(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing),
     ) {
-        DPadButton(Res.drawable.ic_chevron_up, "Up", dx = 0, dy = -1)
+        DPadButton(Res.drawable.ic_chevron_up, stringResource(Res.string.cd_up), dx = 0, dy = -1)
         Row(horizontalArrangement = Arrangement.spacedBy(buttonSize)) {
-            DPadButton(Res.drawable.ic_chevron_left, "Left", dx = -1, dy = 0)
-            DPadButton(Res.drawable.ic_chevron_right, "Right", dx = 1, dy = 0)
+            DPadButton(Res.drawable.ic_chevron_left, stringResource(Res.string.cd_left), dx = -1, dy = 0)
+            DPadButton(Res.drawable.ic_chevron_right, stringResource(Res.string.cd_right), dx = 1, dy = 0)
         }
-        DPadButton(Res.drawable.ic_chevron_down, "Down", dx = 0, dy = 1)
+        DPadButton(Res.drawable.ic_chevron_down, stringResource(Res.string.cd_down), dx = 0, dy = 1)
     }
 }
 

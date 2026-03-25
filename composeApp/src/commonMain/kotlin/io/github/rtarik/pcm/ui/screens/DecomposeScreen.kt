@@ -59,7 +59,28 @@ import io.github.rtarik.pcm.ui.components.TubesSheet
 import io.github.rtarik.pcm.ui.viewmodel.DecomposeViewModel
 import io.github.rtarik.pcm.ui.viewmodel.DecomposeViewModelFactory
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.cd_collapse
+import pcm.composeapp.generated.resources.cd_expand
+import pcm.composeapp.generated.resources.decompose_arrow
+import pcm.composeapp.generated.resources.decompose_best_match
+import pcm.composeapp.generated.resources.decompose_best_practical
+import pcm.composeapp.generated.resources.decompose_change
+import pcm.composeapp.generated.resources.decompose_clear
+import pcm.composeapp.generated.resources.decompose_match_percent
+import pcm.composeapp.generated.resources.decompose_no_color_selected
+import pcm.composeapp.generated.resources.decompose_palette
+import pcm.composeapp.generated.resources.decompose_parts_plural
+import pcm.composeapp.generated.resources.decompose_parts_singular
+import pcm.composeapp.generated.resources.decompose_percentage
+import pcm.composeapp.generated.resources.decompose_pick
+import pcm.composeapp.generated.resources.decompose_result
+import pcm.composeapp.generated.resources.decompose_solve
+import pcm.composeapp.generated.resources.decompose_solving
+import pcm.composeapp.generated.resources.decompose_target
+import pcm.composeapp.generated.resources.decompose_target_color
+import pcm.composeapp.generated.resources.decompose_tip
 import pcm.composeapp.generated.resources.ic_arrow_down
 import pcm.composeapp.generated.resources.ic_arrow_up
 import pcm.composeapp.generated.resources.ic_info
@@ -153,7 +174,7 @@ private fun PaletteSelector(
             value = selected.name,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Palette") },
+            label = { Text(stringResource(Res.string.decompose_palette)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -186,7 +207,7 @@ private fun TargetColorRow(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = "Target Color",
+            text = stringResource(Res.string.decompose_target_color),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -213,7 +234,7 @@ private fun TargetColorRow(
                     )
                 } else {
                     Text(
-                        text = "No color selected",
+                        text = stringResource(Res.string.decompose_no_color_selected),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -223,18 +244,18 @@ private fun TargetColorRow(
             // Pick / Change button.
             if (color == null) {
                 Button(onClick = onPickColor) {
-                    Text("Pick")
+                    Text(stringResource(Res.string.decompose_pick))
                 }
             } else {
                 OutlinedButton(onClick = onPickColor) {
-                    Text("Change")
+                    Text(stringResource(Res.string.decompose_change))
                 }
             }
 
             // Clear button.
             if (color != null) {
                 TextButton(onClick = onClear) {
-                    Text("Clear")
+                    Text(stringResource(Res.string.decompose_clear))
                 }
             }
         }
@@ -261,9 +282,9 @@ private fun SolveButton(
                 color = MaterialTheme.colorScheme.onPrimary,
             )
             Spacer(Modifier.width(8.dp))
-            Text("Solving…")
+            Text(stringResource(Res.string.decompose_solving))
         } else {
-            Text("Solve")
+            Text(stringResource(Res.string.decompose_solve))
         }
     }
 }
@@ -278,7 +299,7 @@ private fun DecompositionResults(
 ) {
     // Best Match — always shown.
     ExpandableSolutionCard(
-        label = "Best Match",
+        label = stringResource(Res.string.decompose_best_match),
         solution = result.mostAccurate,
         paletteColors = palette.colors,
         targetColor = targetColor,
@@ -288,7 +309,7 @@ private fun DecompositionResults(
     val practical = result.bestPractical
     if (practical != null) {
         ExpandableSolutionCard(
-            label = "Best Practical",
+            label = stringResource(Res.string.decompose_best_practical),
             solution = practical,
             paletteColors = palette.colors,
             targetColor = targetColor,
@@ -322,8 +343,7 @@ private fun LowMatchTip() {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = "Not all colors can be mixed from a given palette. " +
-                "Try switching to a different palette to get closer.",
+            text = stringResource(Res.string.decompose_tip),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -369,7 +389,7 @@ private fun ExpandableSolutionCard(
                         painter = painterResource(
                             if (expanded) Res.drawable.ic_arrow_up else Res.drawable.ic_arrow_down,
                         ),
-                        contentDescription = if (expanded) "Collapse" else "Expand",
+                        contentDescription = if (expanded) stringResource(Res.string.cd_collapse) else stringResource(Res.string.cd_expand),
                         modifier = Modifier.size(20.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -385,13 +405,13 @@ private fun ExpandableSolutionCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ColorSwatch(
-                    label = "Target",
+                    label = stringResource(Res.string.decompose_target),
                     color = targetColor,
                     modifier = Modifier.weight(1f),
                 )
-                Text("→", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Res.string.decompose_arrow), style = MaterialTheme.typography.titleMedium)
                 ColorSwatch(
-                    label = "Result",
+                    label = stringResource(Res.string.decompose_result),
                     color = solution.mixedColor,
                     modifier = Modifier.weight(1f),
                 )
@@ -482,7 +502,7 @@ private fun MatchBadge(matchPercentage: Double) {
             .padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
         Text(
-            text = "${matchPercentage.toInt()}%",
+            text = stringResource(Res.string.decompose_match_percent, matchPercentage.toInt()),
             style = MaterialTheme.typography.labelMedium,
             color = Color.White,
             fontWeight = FontWeight.Bold,
@@ -545,12 +565,13 @@ private fun ColorBreakdownRow(
             modifier = Modifier.width(72.dp),
         )
         Text(
-            text = "$parts part${if (parts != 1) "s" else ""}",
+            text = if (parts == 1) stringResource(Res.string.decompose_parts_singular, parts)
+                else stringResource(Res.string.decompose_parts_plural, parts),
             style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.weight(1f))
         Text(
-            text = "$percentage%",
+            text = stringResource(Res.string.decompose_percentage, percentage),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

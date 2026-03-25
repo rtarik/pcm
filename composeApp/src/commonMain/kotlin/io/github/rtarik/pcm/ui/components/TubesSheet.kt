@@ -31,8 +31,25 @@ import io.github.rtarik.pcm.data.TubeRepository
 import io.github.rtarik.pcm.ui.ads.REWARD_TUBES
 import io.github.rtarik.pcm.ui.ads.RewardedAdManager
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import pcm.composeapp.generated.resources.Res
 import pcm.composeapp.generated.resources.ic_tube
+import pcm.composeapp.generated.resources.tubes_earn_free
+import pcm.composeapp.generated.resources.tubes_explanation
+import pcm.composeapp.generated.resources.tubes_how_tubes_work
+import pcm.composeapp.generated.resources.tubes_limit_reached
+import pcm.composeapp.generated.resources.tubes_out_of_tubes
+import pcm.composeapp.generated.resources.tubes_plus_amount
+import pcm.composeapp.generated.resources.tubes_remaining
+import pcm.composeapp.generated.resources.tubes_rewards_cumulative
+import pcm.composeapp.generated.resources.tubes_rule_every_day
+import pcm.composeapp.generated.resources.tubes_rule_first_day
+import pcm.composeapp.generated.resources.tubes_rule_max_videos
+import pcm.composeapp.generated.resources.tubes_rule_n_tubes
+import pcm.composeapp.generated.resources.tubes_rule_plus_n_tubes
+import pcm.composeapp.generated.resources.tubes_rule_rate_limit
+import pcm.composeapp.generated.resources.tubes_rule_watch_video
+import pcm.composeapp.generated.resources.tubes_watch_short_video
 
 /**
  * Bottom sheet explaining the tubes credit system and offering refill options.
@@ -71,7 +88,7 @@ fun TubesSheet(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = if (TubeRepository.tubes > 0) "${TubeRepository.tubes} remaining" else "Out of tubes",
+                text = if (TubeRepository.tubes > 0) stringResource(Res.string.tubes_remaining, TubeRepository.tubes) else stringResource(Res.string.tubes_out_of_tubes),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
@@ -80,7 +97,7 @@ fun TubesSheet(
 
             // Explanation.
             Text(
-                text = "Use tubes to decompose colors into\npaint mixing recipes.",
+                text = stringResource(Res.string.tubes_explanation),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -100,9 +117,9 @@ fun TubesSheet(
             // ── Watch ad option ──────────────────────────────────────────────
             val canWatch = TubeRepository.canWatchReward()
             RefillOption(
-                title = "Watch a short video",
-                subtitle = if (canWatch) "Earn $REWARD_TUBES free tubes" else "Limit reached — try again later",
-                trailingText = "+$REWARD_TUBES",
+                title = stringResource(Res.string.tubes_watch_short_video),
+                subtitle = if (canWatch) stringResource(Res.string.tubes_earn_free, REWARD_TUBES) else stringResource(Res.string.tubes_limit_reached),
+                trailingText = stringResource(Res.string.tubes_plus_amount, REWARD_TUBES),
                 backgroundColor = tubeBlue.copy(alpha = 0.10f),
                 enabled = canWatch,
                 onClick = {
@@ -136,16 +153,16 @@ private fun TubeRulesSection(tubeBlue: Color) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            text = "How tubes work",
+            text = stringResource(Res.string.tubes_how_tubes_work),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
-        RuleBullet("First day", "${TubeRepository.INITIAL_TUBES} tubes", tubeBlue)
-        RuleBullet("Every day the app opens", "+${TubeRepository.DAILY_GRANT_TUBES} tubes", tubeBlue)
-        RuleBullet("Watch a reward video", "+$REWARD_TUBES tubes", tubeBlue)
-        RuleBullet("Rate limit", "Max ${TubeRepository.MAX_REWARDS_PER_HOUR} videos per hour", tubeBlue)
+        RuleBullet(stringResource(Res.string.tubes_rule_first_day), stringResource(Res.string.tubes_rule_n_tubes, TubeRepository.INITIAL_TUBES), tubeBlue)
+        RuleBullet(stringResource(Res.string.tubes_rule_every_day), stringResource(Res.string.tubes_rule_plus_n_tubes, TubeRepository.DAILY_GRANT_TUBES), tubeBlue)
+        RuleBullet(stringResource(Res.string.tubes_rule_watch_video), stringResource(Res.string.tubes_rule_plus_n_tubes, REWARD_TUBES), tubeBlue)
+        RuleBullet(stringResource(Res.string.tubes_rule_rate_limit), stringResource(Res.string.tubes_rule_max_videos, TubeRepository.MAX_REWARDS_PER_HOUR), tubeBlue)
         Text(
-            text = "Rewards are cumulative",
+            text = stringResource(Res.string.tubes_rewards_cumulative),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -43,7 +43,19 @@ import io.github.rtarik.pcm.mixing.toHexString
 import io.github.rtarik.pcm.model.PaletteColor
 import io.github.rtarik.pcm.ui.components.ColorPickerSheet
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.cd_back
+import pcm.composeapp.generated.resources.cd_remove_color
+import pcm.composeapp.generated.resources.editor_add_color
+import pcm.composeapp.generated.resources.editor_colors
+import pcm.composeapp.generated.resources.editor_exit_without_saving
+import pcm.composeapp.generated.resources.editor_max_colors_reached
+import pcm.composeapp.generated.resources.editor_required
+import pcm.composeapp.generated.resources.editor_save
+import pcm.composeapp.generated.resources.editor_save_and_exit
+import pcm.composeapp.generated.resources.editor_unsaved_changes
+import pcm.composeapp.generated.resources.editor_unsaved_changes_message
 import pcm.composeapp.generated.resources.ic_arrow_back
 import pcm.composeapp.generated.resources.ic_close
 
@@ -92,7 +104,7 @@ fun PaletteEditorScreen(
                     IconButton(onClick = { handleBack() }) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_arrow_back),
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.cd_back),
                         )
                     }
                 },
@@ -104,7 +116,7 @@ fun PaletteEditorScreen(
                         },
                         enabled = hasChanges,
                     ) {
-                        Text("Save")
+                        Text(stringResource(Res.string.editor_save))
                     }
                 },
             )
@@ -124,7 +136,7 @@ fun PaletteEditorScreen(
                 // Section header.
                 item(key = "colors_header") {
                     Text(
-                        text = "Colors",
+                        text = stringResource(Res.string.editor_colors),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(top = 8.dp),
                     )
@@ -151,11 +163,11 @@ fun PaletteEditorScreen(
                             .fillMaxWidth()
                             .padding(bottom = if (isFull) 0.dp else 16.dp),
                     ) {
-                        Text("Add Color")
+                        Text(stringResource(Res.string.editor_add_color))
                     }
                     if (isFull) {
                         Text(
-                            text = "Maximum of $MAX_PALETTE_SIZE colors reached",
+                            text = stringResource(Res.string.editor_max_colors_reached, MAX_PALETTE_SIZE),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
@@ -184,15 +196,15 @@ fun PaletteEditorScreen(
     if (showUnsavedDialog) {
         AlertDialog(
             onDismissRequest = { showUnsavedDialog = false },
-            title = { Text("Unsaved Changes") },
-            text = { Text("You have unsaved changes. What would you like to do?") },
+            title = { Text(stringResource(Res.string.editor_unsaved_changes)) },
+            text = { Text(stringResource(Res.string.editor_unsaved_changes_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     save()
                     showUnsavedDialog = false
                     onBack()
                 }) {
-                    Text("Save & Exit")
+                    Text(stringResource(Res.string.editor_save_and_exit))
                 }
             },
             dismissButton = {
@@ -200,7 +212,7 @@ fun PaletteEditorScreen(
                     showUnsavedDialog = false
                     onBack()
                 }) {
-                    Text("Exit Without Saving")
+                    Text(stringResource(Res.string.editor_exit_without_saving))
                 }
             },
         )
@@ -235,7 +247,7 @@ private fun ColorRow(
 
         if (isMandatory) {
             Text(
-                text = "Required",
+                text = stringResource(Res.string.editor_required),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -243,7 +255,7 @@ private fun ColorRow(
             IconButton(onClick = onRemove) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_close),
-                    contentDescription = "Remove color",
+                    contentDescription = stringResource(Res.string.cd_remove_color),
                     tint = MaterialTheme.colorScheme.error,
                 )
             }

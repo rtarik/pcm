@@ -1,6 +1,125 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Tabs -->
     <string name="tab_mix">Mix</string>
     <string name="tab_decompose">Decompose</string>
     <string name="tab_palettes">My Palettes</string>
+
+    <!-- App bar -->
+    <string name="app_title">Paint Mixer</string>
+    <string name="cd_tubes">Tubes</string>
+    <string name="cd_create_palette">Create palette</string>
+    <string name="snackbar_pro_unlocked">Pro unlocked! Enjoy unlimited tubes • No ads</string>
+
+    <!-- MixScreen -->
+    <string name="mix_palette">Palette</string>
+    <string name="mix_tap_to_add">Tap to add</string>
+    <string name="mix_tap_colors_to_mix">Tap colors above to mix</string>
+    <string name="mix_reset">Reset</string>
+    <string name="mix_tap_to_remove">Tap to remove</string>
+    <string name="mix_no_colors_added">No colors added yet</string>
+
+    <!-- DecomposeScreen -->
+    <string name="decompose_palette">Palette</string>
+    <string name="decompose_target_color">Target Color</string>
+    <string name="decompose_no_color_selected">No color selected</string>
+    <string name="decompose_pick">Pick</string>
+    <string name="decompose_change">Change</string>
+    <string name="decompose_clear">Clear</string>
+    <string name="decompose_solving">Solving…</string>
+    <string name="decompose_solve">Solve</string>
+    <string name="decompose_best_match">Best Match</string>
+    <string name="decompose_best_practical">Best Practical</string>
+    <string name="decompose_tip">Not all colors can be mixed from a given palette. Try switching to a different palette to get closer.</string>
+    <string name="cd_collapse">Collapse</string>
+    <string name="cd_expand">Expand</string>
+    <string name="decompose_target">Target</string>
+    <string name="decompose_result">Result</string>
+    <string name="decompose_arrow">→</string>
+    <string name="decompose_match_percent">%1$d%%</string>
+    <string name="decompose_parts_singular">%1$d part</string>
+    <string name="decompose_parts_plural">%1$d parts</string>
+    <string name="decompose_percentage">%1$d%%</string>
+
+    <!-- PaletteEditorScreen -->
+    <string name="cd_back">Back</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_colors">Colors</string>
+    <string name="editor_add_color">Add Color</string>
+    <string name="editor_max_colors_reached">Maximum of %1$d colors reached</string>
+    <string name="editor_unsaved_changes">Unsaved Changes</string>
+    <string name="editor_unsaved_changes_message">You have unsaved changes. What would you like to do?</string>
+    <string name="editor_save_and_exit">Save &amp; Exit</string>
+    <string name="editor_exit_without_saving">Exit Without Saving</string>
+    <string name="editor_required">Required</string>
+    <string name="cd_remove_color">Remove color</string>
+
+    <!-- MyPalettesScreen -->
+    <string name="palettes_deleted">"%1$s" deleted</string>
+    <string name="palettes_undo">Undo</string>
+    <string name="cd_delete">Delete</string>
+    <string name="palettes_new_palette">New Palette</string>
+    <string name="palettes_palette_name">Palette Name</string>
+    <string name="palettes_create">Create</string>
+    <string name="palettes_cancel">Cancel</string>
+    <string name="palettes_default">Default</string>
+    <string name="cd_edit_palette">Edit palette</string>
+
+    <!-- ColorPickerSheet -->
+    <string name="picker_title">Pick a Color</string>
+    <string name="picker_wheel">Wheel</string>
+    <string name="picker_hex_rgb">HEX / RGB</string>
+    <string name="picker_image">Image</string>
+    <string name="picker_enter_color">Enter a color</string>
+    <string name="picker_confirm">Confirm</string>
+    <string name="picker_hex_label">HEX (e.g. #FF5733)</string>
+    <string name="picker_or">or</string>
+    <string name="picker_r">R</string>
+    <string name="picker_g">G</string>
+    <string name="picker_b">B</string>
+    <string name="picker_camera">Camera</string>
+    <string name="picker_gallery">Gallery</string>
+    <string name="picker_camera_permission">Camera permission is required. Please grant it in your device settings.</string>
+    <string name="picker_tap_or_drag">Tap or drag on the image to pick a color</string>
+    <string name="picker_take_photo_or_gallery">Take a photo or select from gallery</string>
+
+    <!-- ImageColorPicker -->
+    <string name="cd_image_color_picking">Image for color picking</string>
+    <string name="cd_up">Up</string>
+    <string name="cd_left">Left</string>
+    <string name="cd_right">Right</string>
+    <string name="cd_down">Down</string>
+
+    <!-- TubesSheet -->
+    <string name="tubes_remaining">%1$d remaining</string>
+    <string name="tubes_out_of_tubes">Out of tubes</string>
+    <string name="tubes_explanation">Use tubes to decompose colors into\npaint mixing recipes.</string>
+    <string name="tubes_how_tubes_work">How tubes work</string>
+    <string name="tubes_watch_short_video">Watch a short video</string>
+    <string name="tubes_earn_free">Earn %1$d free tubes</string>
+    <string name="tubes_limit_reached">Limit reached — try again later</string>
+    <string name="tubes_plus_amount">+%1$d</string>
+    <string name="tubes_rule_first_day">First day</string>
+    <string name="tubes_rule_n_tubes">%1$d tubes</string>
+    <string name="tubes_rule_every_day">Every day the app opens</string>
+    <string name="tubes_rule_plus_n_tubes">+%1$d tubes</string>
+    <string name="tubes_rule_watch_video">Watch a reward video</string>
+    <string name="tubes_rule_rate_limit">Rate limit</string>
+    <string name="tubes_rule_max_videos">Max %1$d videos per hour</string>
+    <string name="tubes_rewards_cumulative">Rewards are cumulative</string>
+
+    <!-- TubesSheetUpgradeSection (Android) -->
+    <string name="upgrade_pro_claimed">Pro version claimed!</string>
+    <string name="upgrade_to_infinity">Upgrade to ∞</string>
+    <string name="upgrade_enjoy_pro">Enjoy unlimited tubes • No ads</string>
+    <string name="upgrade_claim_description">Claim ∞ tubes and ad-free experience\nafter watching %1$d videos.</string>
+    <string name="upgrade_progress">%1$d / %2$d videos</string>
+    <string name="upgrade_ready_to_claim">Ready to claim!</string>
+    <string name="upgrade_to_go">%1$d to go</string>
+    <string name="upgrade_claim_button">Claim ∞ Version</string>
+
+    <!-- TubesSheetUpgradeSection (iOS) -->
+    <string name="upgrade_pro_unlocked">Pro version unlocked!</string>
+    <string name="upgrade_no_ads_unlimited">No ads • Unlimited tubes</string>
+    <string name="upgrade_restore_purchases">Restore Purchases</string>
 </resources>

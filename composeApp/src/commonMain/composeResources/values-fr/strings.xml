@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tabs -->
+    <string name="tab_mix">Mélanger</string>
+    <string name="tab_decompose">Décomposer</string>
+    <string name="tab_palettes">Mes palettes</string>
+
+    <!-- App bar -->
+    <string name="app_title">Paint Mixer</string>
+    <string name="cd_tubes">Tubes</string>
+    <string name="cd_create_palette">Créer une palette</string>
+    <string name="snackbar_pro_unlocked">Pro débloqué ! Tubes illimités • Sans pub</string>
+
+    <!-- MixScreen -->
+    <string name="mix_palette">Palette</string>
+    <string name="mix_tap_to_add">Appuyez pour ajouter</string>
+    <string name="mix_tap_colors_to_mix">Appuyez sur les couleurs ci-dessus pour mélanger</string>
+    <string name="mix_reset">Réinitialiser</string>
+    <string name="mix_tap_to_remove">Appuyez pour retirer</string>
+    <string name="mix_no_colors_added">Aucune couleur ajoutée</string>
+
+    <!-- DecomposeScreen -->
+    <string name="decompose_palette">Palette</string>
+    <string name="decompose_target_color">Couleur cible</string>
+    <string name="decompose_no_color_selected">Aucune couleur sélectionnée</string>
+    <string name="decompose_pick">Choisir</string>
+    <string name="decompose_change">Modifier</string>
+    <string name="decompose_clear">Effacer</string>
+    <string name="decompose_solving">Résolution…</string>
+    <string name="decompose_solve">Résoudre</string>
+    <string name="decompose_best_match">Meilleure correspondance</string>
+    <string name="decompose_best_practical">Meilleure pratique</string>
+    <string name="decompose_tip">Toutes les couleurs ne peuvent pas être obtenues à partir d&apos;une palette donnée. Essayez de changer de palette pour vous en rapprocher.</string>
+    <string name="cd_collapse">Réduire</string>
+    <string name="cd_expand">Développer</string>
+    <string name="decompose_target">Cible</string>
+    <string name="decompose_result">Résultat</string>
+    <string name="decompose_arrow">→</string>
+    <string name="decompose_match_percent">%1$d%%</string>
+    <string name="decompose_parts_singular">%1$d part</string>
+    <string name="decompose_parts_plural">%1$d parts</string>
+    <string name="decompose_percentage">%1$d%%</string>
+
+    <!-- PaletteEditorScreen -->
+    <string name="cd_back">Retour</string>
+    <string name="editor_save">Enregistrer</string>
+    <string name="editor_colors">Couleurs</string>
+    <string name="editor_add_color">Ajouter une couleur</string>
+    <string name="editor_max_colors_reached">Maximum de %1$d couleurs atteint</string>
+    <string name="editor_unsaved_changes">Modifications non enregistrées</string>
+    <string name="editor_unsaved_changes_message">Vous avez des modifications non enregistrées. Que souhaitez-vous faire ?</string>
+    <string name="editor_save_and_exit">Enregistrer et quitter</string>
+    <string name="editor_exit_without_saving">Quitter sans enregistrer</string>
+    <string name="editor_required">Obligatoire</string>
+    <string name="cd_remove_color">Supprimer la couleur</string>
+
+    <!-- MyPalettesScreen -->
+    <string name="palettes_deleted">« %1$s » supprimée</string>
+    <string name="palettes_undo">Annuler</string>
+    <string name="cd_delete">Supprimer</string>
+    <string name="palettes_new_palette">Nouvelle palette</string>
+    <string name="palettes_palette_name">Nom de la palette</string>
+    <string name="palettes_create">Créer</string>
+    <string name="palettes_cancel">Annuler</string>
+    <string name="palettes_default">Par défaut</string>
+    <string name="cd_edit_palette">Modifier la palette</string>
+
+    <!-- ColorPickerSheet -->
+    <string name="picker_title">Choisir une couleur</string>
+    <string name="picker_wheel">Roue</string>
+    <string name="picker_hex_rgb">HEX / RVB</string>
+    <string name="picker_image">Image</string>
+    <string name="picker_enter_color">Entrez une couleur</string>
+    <string name="picker_confirm">Confirmer</string>
+    <string name="picker_hex_label">HEX (ex. #FF5733)</string>
+    <string name="picker_or">ou</string>
+    <string name="picker_r">R</string>
+    <string name="picker_g">V</string>
+    <string name="picker_b">B</string>
+    <string name="picker_camera">Appareil photo</string>
+    <string name="picker_gallery">Galerie</string>
+    <string name="picker_camera_permission">L&apos;autorisation de l&apos;appareil photo est requise. Veuillez l&apos;accorder dans les réglages de votre appareil.</string>
+    <string name="picker_tap_or_drag">Appuyez ou glissez sur l&apos;image pour choisir une couleur</string>
+    <string name="picker_take_photo_or_gallery">Prenez une photo ou sélectionnez depuis la galerie</string>
+
+    <!-- ImageColorPicker -->
+    <string name="cd_image_color_picking">Image pour la sélection de couleur</string>
+    <string name="cd_up">Haut</string>
+    <string name="cd_left">Gauche</string>
+    <string name="cd_right">Droite</string>
+    <string name="cd_down">Bas</string>
+
+    <!-- TubesSheet -->
+    <string name="tubes_remaining">%1$d restants</string>
+    <string name="tubes_out_of_tubes">Plus de tubes</string>
+    <string name="tubes_explanation">Utilisez des tubes pour décomposer les couleurs\nen recettes de mélange de peinture.</string>
+    <string name="tubes_how_tubes_work">Fonctionnement des tubes</string>
+    <string name="tubes_watch_short_video">Regarder une courte vidéo</string>
+    <string name="tubes_earn_free">Gagnez %1$d tubes gratuits</string>
+    <string name="tubes_limit_reached">Limite atteinte — réessayez plus tard</string>
+    <string name="tubes_plus_amount">+%1$d</string>
+    <string name="tubes_rule_first_day">Premier jour</string>
+    <string name="tubes_rule_n_tubes">%1$d tubes</string>
+    <string name="tubes_rule_every_day">Chaque jour d&apos;ouverture</string>
+    <string name="tubes_rule_plus_n_tubes">+%1$d tubes</string>
+    <string name="tubes_rule_watch_video">Regarder une vidéo</string>
+    <string name="tubes_rule_rate_limit">Limite</string>
+    <string name="tubes_rule_max_videos">Max %1$d vidéos par heure</string>
+    <string name="tubes_rewards_cumulative">Les récompenses sont cumulatives</string>
+
+    <!-- TubesSheetUpgradeSection (Android) -->
+    <string name="upgrade_pro_claimed">Version Pro obtenue !</string>
+    <string name="upgrade_to_infinity">Passer à ∞</string>
+    <string name="upgrade_enjoy_pro">Tubes illimités • Sans pub</string>
+    <string name="upgrade_claim_description">Obtenez ∞ tubes et une expérience sans pub\naprès avoir regardé %1$d vidéos.</string>
+    <string name="upgrade_progress">%1$d / %2$d vidéos</string>
+    <string name="upgrade_ready_to_claim">Prêt à réclamer !</string>
+    <string name="upgrade_to_go">Encore %1$d</string>
+    <string name="upgrade_claim_button">Obtenir la version ∞</string>
+
+    <!-- TubesSheetUpgradeSection (iOS) -->
+    <string name="upgrade_pro_unlocked">Version Pro débloquée !</string>
+    <string name="upgrade_no_ads_unlimited">Sans pub • Tubes illimités</string>
+    <string name="upgrade_restore_purchases">Restaurer les achats</string>
+</resources>

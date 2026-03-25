@@ -53,6 +53,14 @@ import io.github.rtarik.pcm.model.PaletteColor
 import io.github.rtarik.pcm.ui.ads.AdBanner
 import io.github.rtarik.pcm.ui.viewmodel.MixViewModel
 import io.github.rtarik.pcm.ui.viewmodel.MixViewModelFactory
+import org.jetbrains.compose.resources.stringResource
+import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.mix_no_colors_added
+import pcm.composeapp.generated.resources.mix_palette
+import pcm.composeapp.generated.resources.mix_reset
+import pcm.composeapp.generated.resources.mix_tap_colors_to_mix
+import pcm.composeapp.generated.resources.mix_tap_to_add
+import pcm.composeapp.generated.resources.mix_tap_to_remove
 
 @Composable
 fun MixScreen(
@@ -121,7 +129,7 @@ private fun PaletteSelector(
             value = selected.name,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Palette") },
+            label = { Text(stringResource(Res.string.mix_palette)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -170,7 +178,7 @@ private fun PaletteGrid(
             }
         }
         Text(
-            text = "Tap to add",
+            text = stringResource(Res.string.mix_tap_to_add),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -199,7 +207,7 @@ private fun MixedColorBlock(color: Color?) {
             )
         } else {
             Text(
-                text = "Tap colors above to mix",
+                text = stringResource(Res.string.mix_tap_colors_to_mix),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -227,7 +235,7 @@ private fun RecipeRow(
                 horizontalArrangement = Arrangement.End,
             ) {
                 TextButton(onClick = onReset) {
-                    Text("Reset")
+                    Text(stringResource(Res.string.mix_reset))
                 }
             }
             FlowRow(
@@ -246,7 +254,7 @@ private fun RecipeRow(
                 }
             }
             Text(
-                text = "Tap to remove",
+                text = stringResource(Res.string.mix_tap_to_remove),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -258,7 +266,7 @@ private fun RecipeRow(
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Text(
-                    text = "No colors added yet",
+                    text = stringResource(Res.string.mix_no_colors_added),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

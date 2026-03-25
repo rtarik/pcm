@@ -41,11 +41,29 @@ import androidx.compose.ui.unit.dp
 import io.github.rtarik.pcm.mixing.toHexString
 import io.github.rtarik.pcm.platform.decodeToImageBitmap
 import io.github.rtarik.pcm.platform.rememberImagePickerLauncher
+import org.jetbrains.compose.resources.stringResource
+import pcm.composeapp.generated.resources.Res
+import pcm.composeapp.generated.resources.picker_b
+import pcm.composeapp.generated.resources.picker_camera
+import pcm.composeapp.generated.resources.picker_camera_permission
+import pcm.composeapp.generated.resources.picker_confirm
+import pcm.composeapp.generated.resources.picker_enter_color
+import pcm.composeapp.generated.resources.picker_g
+import pcm.composeapp.generated.resources.picker_gallery
+import pcm.composeapp.generated.resources.picker_hex_label
+import pcm.composeapp.generated.resources.picker_hex_rgb
+import pcm.composeapp.generated.resources.picker_image
+import pcm.composeapp.generated.resources.picker_or
+import pcm.composeapp.generated.resources.picker_r
+import pcm.composeapp.generated.resources.picker_take_photo_or_gallery
+import pcm.composeapp.generated.resources.picker_tap_or_drag
+import pcm.composeapp.generated.resources.picker_title
+import pcm.composeapp.generated.resources.picker_wheel
 
-private enum class InputMethod(val label: String) {
-    WHEEL("Wheel"),
-    HEX_RGB("HEX / RGB"),
-    IMAGE("Image"),
+private enum class InputMethod {
+    WHEEL,
+    HEX_RGB,
+    IMAGE,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,7 +130,7 @@ fun ColorPickerSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                text = "Pick a Color",
+                text = stringResource(Res.string.picker_title),
                 style = MaterialTheme.typography.titleLarge,
             )
 
@@ -126,7 +144,11 @@ fun ColorPickerSheet(
                             count = InputMethod.entries.size,
                         ),
                     ) {
-                        Text(method.label)
+                        Text(when (method) {
+                            InputMethod.WHEEL -> stringResource(Res.string.picker_wheel)
+                            InputMethod.HEX_RGB -> stringResource(Res.string.picker_hex_rgb)
+                            InputMethod.IMAGE -> stringResource(Res.string.picker_image)
+                        })
                     }
                 }
             }
@@ -180,7 +202,7 @@ fun ColorPickerSheet(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = parsedColor?.toHexString() ?: "Enter a color",
+                    text = parsedColor?.toHexString() ?: stringResource(Res.string.picker_enter_color),
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (parsedColor != null) contrastTextColor(parsedColor) else Color.Gray,
                     textAlign = TextAlign.Center,
@@ -192,7 +214,7 @@ fun ColorPickerSheet(
                 enabled = parsedColor != null,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Confirm")
+                Text(stringResource(Res.string.picker_confirm))
             }
         }
     }
@@ -215,13 +237,13 @@ private fun HexRgbInputContent(
         OutlinedTextField(
             value = hexInput,
             onValueChange = onHexChange,
-            label = { Text("HEX (e.g. #FF5733)") },
+            label = { Text(stringResource(Res.string.picker_hex_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
 
         Text(
-            text = "or",
+            text = stringResource(Res.string.picker_or),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(),
@@ -235,7 +257,7 @@ private fun HexRgbInputContent(
             OutlinedTextField(
                 value = redInput,
                 onValueChange = onRedChange,
-                label = { Text("R") },
+                label = { Text(stringResource(Res.string.picker_r)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
@@ -243,7 +265,7 @@ private fun HexRgbInputContent(
             OutlinedTextField(
                 value = greenInput,
                 onValueChange = onGreenChange,
-                label = { Text("G") },
+                label = { Text(stringResource(Res.string.picker_g)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
@@ -251,7 +273,7 @@ private fun HexRgbInputContent(
             OutlinedTextField(
                 value = blueInput,
                 onValueChange = onBlueChange,
-                label = { Text("B") },
+                label = { Text(stringResource(Res.string.picker_b)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
@@ -279,19 +301,19 @@ private fun ImageInputContent(
                 onClick = onCameraClick,
                 modifier = Modifier.weight(1f),
             ) {
-                Text("Camera")
+                Text(stringResource(Res.string.picker_camera))
             }
             OutlinedButton(
                 onClick = onGalleryClick,
                 modifier = Modifier.weight(1f),
             ) {
-                Text("Gallery")
+                Text(stringResource(Res.string.picker_gallery))
             }
         }
 
         if (showPermissionDenied) {
             Text(
-                text = "Camera permission is required. Please grant it in your device settings.",
+                text = stringResource(Res.string.picker_camera_permission),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.fillMaxWidth(),
@@ -305,7 +327,7 @@ private fun ImageInputContent(
                 onColorPicked = onColorPicked,
             )
             Text(
-                text = "Tap or drag on the image to pick a color",
+                text = stringResource(Res.string.picker_tap_or_drag),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
@@ -321,7 +343,7 @@ private fun ImageInputContent(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Take a photo or select from gallery",
+                    text = stringResource(Res.string.picker_take_photo_or_gallery),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
