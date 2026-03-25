@@ -58,6 +58,7 @@ import io.github.rtarik.pcm.ui.components.ColorPickerSheet
 import io.github.rtarik.pcm.ui.components.TubesSheet
 import io.github.rtarik.pcm.ui.viewmodel.DecomposeViewModel
 import io.github.rtarik.pcm.ui.viewmodel.DecomposeViewModelFactory
+import io.github.rtarik.pcm.ui.displayName
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import pcm.composeapp.generated.resources.Res
@@ -65,7 +66,7 @@ import pcm.composeapp.generated.resources.cd_collapse
 import pcm.composeapp.generated.resources.cd_expand
 import pcm.composeapp.generated.resources.decompose_arrow
 import pcm.composeapp.generated.resources.decompose_best_match
-import pcm.composeapp.generated.resources.decompose_best_practical
+import pcm.composeapp.generated.resources.decompose_more_practical
 import pcm.composeapp.generated.resources.decompose_change
 import pcm.composeapp.generated.resources.decompose_clear
 import pcm.composeapp.generated.resources.decompose_match_percent
@@ -171,7 +172,7 @@ private fun PaletteSelector(
         onExpandedChange = { expanded = it },
     ) {
         OutlinedTextField(
-            value = selected.name,
+            value = selected.displayName(),
             onValueChange = {},
             readOnly = true,
             label = { Text(stringResource(Res.string.decompose_palette)) },
@@ -186,7 +187,7 @@ private fun PaletteSelector(
         ) {
             palettes.forEach { palette ->
                 DropdownMenuItem(
-                    text = { Text(palette.name) },
+                    text = { Text(palette.displayName()) },
                     onClick = {
                         onSelected(palette)
                         expanded = false
@@ -309,7 +310,7 @@ private fun DecompositionResults(
     val practical = result.bestPractical
     if (practical != null) {
         ExpandableSolutionCard(
-            label = stringResource(Res.string.decompose_best_practical),
+            label = stringResource(Res.string.decompose_more_practical),
             solution = practical,
             paletteColors = palette.colors,
             targetColor = targetColor,

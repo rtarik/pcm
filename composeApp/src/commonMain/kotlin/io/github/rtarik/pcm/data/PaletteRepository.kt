@@ -38,8 +38,26 @@ object PaletteRepository {
     fun init() {
         if (initialised) return
         initialised = true
-        _palettes.addAll(defaultPalettes)
-        _palettes.addAll(loadUserPalettes())
+        val loaded = loadUserPalettes()
+        val migratedFile = "${appStoragePath()}/migrated_defaults.txt"
+        val migrated = readFile(migratedFile) != null
+
+        if (!migrated) {
+            _palettes.addAll(defaultPalettes)
+            _palettes.addAll(loaded)
+            writeFile(migratedFile, "done")
+            persist()
+        } else {
+            if (loaded.isEmpty()) {
+                // Failsafe: Should never be empty because we guarantee at least one palette,
+                // but if they cleared app data, we give defaults back.
+                _palettes.addAll(defaultPalettes)
+                writeFile(migratedFile, "done")
+                persist()
+            } else {
+                _palettes.addAll(loaded)
+            }
+        }
     }
 
     /** Create a new user palette with mandatory White and Black. */
@@ -55,10 +73,25 @@ object PaletteRepository {
         return palette
     }
 
-    /** Delete a user palette. Default palettes cannot be deleted. */
-    fun deletePalette(paletteId: String) {
-        _palettes.removeAll { it.id == paletteId && !it.isDefault }
+    /** Create a new user palette from a preset template. */
+    fun addPreset(name: String, colors: List<PaletteColor>): Palette {
+        val palette = Palette(
+            id = Palette.generateId(),
+            name = name,
+            colors = colors,
+            isDefault = false,
+        )
+        _palettes.add(palette)
         persist()
+        return palette
+    }
+
+    /** Delete a user palette. At least one palette must remain. */
+    fun deletePalette(paletteId: String) {
+        if (_palettes.size > 1) {
+            _palettes.removeAll { it.id == paletteId }
+            persist()
+        }
     }
 
     /** Restore a previously deleted palette (for undo). */
@@ -67,12 +100,12 @@ object PaletteRepository {
         persist()
     }
 
-    /** Replace the colour list of a user palette. Default palettes cannot be modified. */
+    /** Replace the colour list of a user palette. */
     fun updatePaletteColors(paletteId: String, colors: List<PaletteColor>) {
+        if (colors.isEmpty()) return
         val index = _palettes.indexOfFirst { it.id == paletteId }
         if (index < 0) return
         val palette = _palettes[index]
-        if (palette.isDefault) return
         _palettes[index] = palette.copy(colors = colors)
         persist()
     }
@@ -83,7 +116,7 @@ object PaletteRepository {
 
     private fun persist() {
         try {
-            val userPalettes = _palettes.filter { !it.isDefault }
+            val userPalettes = _palettes.toList()
             val data = json.encodeToString(userPalettes)
             writeFile(filePath(), data)
         } catch (_: Exception) {

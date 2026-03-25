@@ -52,10 +52,14 @@ import pcm.composeapp.generated.resources.cd_image_color_picking
 import pcm.composeapp.generated.resources.cd_left
 import pcm.composeapp.generated.resources.cd_right
 import pcm.composeapp.generated.resources.cd_up
-import pcm.composeapp.generated.resources.ic_chevron_up
+import pcm.composeapp.generated.resources.editor_save
 import pcm.composeapp.generated.resources.ic_chevron_down
 import pcm.composeapp.generated.resources.ic_chevron_left
 import pcm.composeapp.generated.resources.ic_chevron_right
+import pcm.composeapp.generated.resources.ic_chevron_up
+import pcm.composeapp.generated.resources.picker_calibrate
+import pcm.composeapp.generated.resources.picker_calibration_prompt
+import pcm.composeapp.generated.resources.picker_reset_calibration
 import kotlinx.coroutines.delay
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -110,10 +114,13 @@ fun ImageColorPicker(
         )
     }
 
+    var isCalibrating by remember { mutableStateOf(false) }
+    var whiteReference by remember { mutableStateOf<Color?>(null) }
+
     // Emit the initial center color.
     LaunchedEffect(imageBitmap) {
         val color = readPixelColor(imageBitmap, sampledPixel.x, sampledPixel.y)
-        if (color != null) onColorPicked(color)
+        if (color != null) onColorPicked(calibrateColor(color, whiteReference))
     }
 
     // Compute the drawn image rect inside the view (ContentScale.Fit).
@@ -135,7 +142,13 @@ fun ImageColorPicker(
     fun updateFromPixel(pixel: IntOffset) {
         sampledPixel = pixel
         val color = readPixelColor(imageBitmap, pixel.x, pixel.y) ?: return
-        onColorPicked(color)
+        
+        if (isCalibrating) {
+            whiteReference = color
+            onColorPicked(Color.White)
+        } else {
+            onColorPicked(calibrateColor(color, whiteReference))
+        }
     }
 
     fun processTouch(rawPosition: Offset) {
@@ -160,6 +173,46 @@ fun ImageColorPicker(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // ── Calibration Controls ──
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isCalibrating) {
+                Text(
+                    text = stringResource(Res.string.picker_calibration_prompt),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+                androidx.compose.material3.TextButton(onClick = { 
+                    isCalibrating = false 
+                    updateFromPixel(sampledPixel)
+                }) {
+                    Text(stringResource(Res.string.editor_save))
+                }
+            } else {
+                androidx.compose.material3.OutlinedButton(
+                    onClick = { 
+                        isCalibrating = true 
+                        updateFromPixel(sampledPixel)
+                    },
+                ) {
+                    Text(stringResource(Res.string.picker_calibrate))
+                }
+                if (whiteReference != null) {
+                    androidx.compose.material3.TextButton(
+                        onClick = { 
+                            whiteReference = null
+                            updateFromPixel(sampledPixel)
+                        }
+                    ) {
+                        Text(stringResource(Res.string.picker_reset_calibration))
+                    }
+                }
+            }
+        }
         // ── Magnifier (left) + D-Pad (right) ──
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -402,4 +455,18 @@ private fun viewToPixel(
 private fun isLight(color: Color): Boolean {
     val luminance = 0.299f * color.red + 0.587f * color.green + 0.114f * color.blue
     return luminance > 0.5f
+}
+
+private fun calibrateColor(raw: Color, ref: Color?): Color {
+    if (ref == null) return raw
+    val scaleR = if (ref.red > 0f) 1f / ref.red else 1f
+    val scaleG = if (ref.green > 0f) 1f / ref.green else 1f
+    val scaleB = if (ref.blue > 0f) 1f / ref.blue else 1f
+
+    return Color(
+        red = (raw.red * scaleR).coerceIn(0f, 1f),
+        green = (raw.green * scaleG).coerceIn(0f, 1f),
+        blue = (raw.blue * scaleB).coerceIn(0f, 1f),
+        alpha = raw.alpha
+    )
 }

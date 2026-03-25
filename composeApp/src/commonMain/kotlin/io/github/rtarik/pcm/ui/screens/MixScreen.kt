@@ -53,6 +53,7 @@ import io.github.rtarik.pcm.model.PaletteColor
 import io.github.rtarik.pcm.ui.ads.AdBanner
 import io.github.rtarik.pcm.ui.viewmodel.MixViewModel
 import io.github.rtarik.pcm.ui.viewmodel.MixViewModelFactory
+import io.github.rtarik.pcm.ui.displayName
 import org.jetbrains.compose.resources.stringResource
 import pcm.composeapp.generated.resources.Res
 import pcm.composeapp.generated.resources.mix_no_colors_added
@@ -126,7 +127,7 @@ private fun PaletteSelector(
         onExpandedChange = { expanded = it },
     ) {
         OutlinedTextField(
-            value = selected.name,
+            value = selected.displayName(),
             onValueChange = {},
             readOnly = true,
             label = { Text(stringResource(Res.string.mix_palette)) },
@@ -141,7 +142,7 @@ private fun PaletteSelector(
         ) {
             palettes.forEach { palette ->
                 DropdownMenuItem(
-                    text = { Text(palette.name) },
+                    text = { Text(palette.displayName()) },
                     onClick = {
                         onSelected(palette)
                         expanded = false

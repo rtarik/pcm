@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 import io.github.rtarik.pcm.data.PaletteRepository
 import io.github.rtarik.pcm.data.PaletteRepository.MAX_PALETTE_SIZE
+import io.github.rtarik.pcm.ui.displayName
 import io.github.rtarik.pcm.data.TubeRepository
 import io.github.rtarik.pcm.ui.ads.AdBanner
 import io.github.rtarik.pcm.mixing.toHexString
@@ -51,7 +52,6 @@ import pcm.composeapp.generated.resources.editor_add_color
 import pcm.composeapp.generated.resources.editor_colors
 import pcm.composeapp.generated.resources.editor_exit_without_saving
 import pcm.composeapp.generated.resources.editor_max_colors_reached
-import pcm.composeapp.generated.resources.editor_required
 import pcm.composeapp.generated.resources.editor_save
 import pcm.composeapp.generated.resources.editor_save_and_exit
 import pcm.composeapp.generated.resources.editor_unsaved_changes
@@ -95,7 +95,7 @@ fun PaletteEditorScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(palette.name) },
+                title = { Text(palette.displayName()) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                 ),
@@ -146,7 +146,7 @@ fun PaletteEditorScreen(
                 itemsIndexed(localColors, key = { index, _ -> "color_$index" }) { index, paletteColor ->
                     ColorRow(
                         paletteColor = paletteColor,
-                        isMandatory = index < 2,
+                        isMandatory = localColors.size <= 1,
                         onRemove = {
                             localColors = localColors.toMutableList().apply { removeAt(index) }
                         },
@@ -245,13 +245,7 @@ private fun ColorRow(
 
         Spacer(Modifier.weight(1f))
 
-        if (isMandatory) {
-            Text(
-                text = stringResource(Res.string.editor_required),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
+        if (!isMandatory) {
             IconButton(onClick = onRemove) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_close),

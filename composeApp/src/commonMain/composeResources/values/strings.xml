@@ -29,17 +29,17 @@
     <string name="decompose_solving">Solving…</string>
     <string name="decompose_solve">Solve</string>
     <string name="decompose_best_match">Best Match</string>
-    <string name="decompose_best_practical">Best Practical</string>
-    <string name="decompose_tip">Not all colors can be mixed from a given palette. Try switching to a different palette to get closer.</string>
+    <string name="decompose_more_practical">More Practical</string>
+    <string name="decompose_tip">Not all colors can be obtained from a given palette. Try switching to a different palette to get closer.</string>
     <string name="cd_collapse">Collapse</string>
     <string name="cd_expand">Expand</string>
     <string name="decompose_target">Target</string>
     <string name="decompose_result">Result</string>
     <string name="decompose_arrow">→</string>
-    <string name="decompose_match_percent">%1$d%%</string>
+    <string name="decompose_match_percent">%1$d%</string>
     <string name="decompose_parts_singular">%1$d part</string>
     <string name="decompose_parts_plural">%1$d parts</string>
-    <string name="decompose_percentage">%1$d%%</string>
+    <string name="decompose_percentage">%1$d%</string>
 
     <!-- PaletteEditorScreen -->
     <string name="cd_back">Back</string>
@@ -84,6 +84,10 @@
     <string name="picker_take_photo_or_gallery">Take a photo or select from gallery</string>
 
     <!-- ImageColorPicker -->
+    <string name="picker_calibrate">Calibrate Lighting</string>
+    <string name="picker_reset_calibration">Reset Calibration</string>
+    <string name="picker_calibration_prompt">Tap a white area to calibrate</string>
+    <string name="cd_calibrate_lighting">Calibrate Lighting</string>
     <string name="cd_image_color_picking">Image for color picking</string>
     <string name="cd_up">Up</string>
     <string name="cd_left">Left</string>
@@ -117,6 +121,19 @@
     <string name="upgrade_ready_to_claim">Ready to claim!</string>
     <string name="upgrade_to_go">%1$d to go</string>
     <string name="upgrade_claim_button">Claim ∞ Version</string>
+
+    <!-- Default palette names -->
+    <string name="palette_primary_colors">Primary colors</string>
+    <string name="palette_modern_colors">Modern colors</string>
+
+    <!-- Presets -->
+    <string name="presets_title">Presets</string>
+    <string name="preset_acrylics">Acrylics</string>
+    <string name="preset_oils">Oils</string>
+    <string name="preset_watercolors">Watercolors</string>
+    <string name="preset_miniatures">Miniatures</string>
+    <string name="preset_industrial">Industrial</string>
+    <string name="preset_wall_paints">Wall Paints</string>
 
     <!-- TubesSheetUpgradeSection (iOS) -->
     <string name="upgrade_pro_unlocked">Pro version unlocked!</string>
