@@ -19,3 +19,4 @@ captures
 node_modules/
 .claude/
 iosApp/Pods/
+tools/ml-training/out/

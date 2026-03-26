@@ -84,10 +84,10 @@
     <string name="picker_take_photo_or_gallery">Prenez une photo ou sélectionnez depuis la galerie</string>
 
     <!-- ImageColorPicker -->
-    <string name="picker_calibrate">Étalonner l\'éclairage</string>
+    <string name="picker_calibrate">Étalonner l&apos;éclairage</string>
     <string name="picker_reset_calibration">Réinitialiser</string>
     <string name="picker_calibration_prompt">Touchez une zone blanche</string>
-    <string name="cd_calibrate_lighting">Étalonner l\'éclairage</string>
+    <string name="cd_calibrate_lighting">Étalonner l&apos;éclairage</string>
     <string name="cd_image_color_picking">Image pour la sélection de couleur</string>
     <string name="cd_up">Haut</string>
     <string name="cd_left">Gauche</string>

@@ -2,22 +2,26 @@ package io.github.rtarik.pcm.mixing
 
 import androidx.compose.ui.graphics.Color
 import io.github.rtarik.pcm.model.PaletteColor
-import kotlin.math.pow
-
 /**
- * Subtractive color mixing using weighted geometric mean in linear RGB.
+ * Subtractive color mixing using Kubelka-Munk K/S averaging.
  *
- * Paint pigments absorb light — mixing two pigments combines their absorptions
- * multiplicatively, which in linear RGB corresponds to a geometric mean of
- * reflectance values weighted by the ratio of parts.
+ * Each sRGB colour is upsampled to a pigment-like spectral reflectance curve,
+ * converted to K/S absorption values, remapped into effective concentrations,
+ * and then converted back to sRGB.
  *
- * Blue + Yellow → Green because:
- *   Blue absorbs red/green-ish light, Yellow absorbs blue light →
- *   together they mostly reflect green.
+ * This spectral approach correctly produces green when mixing blue and yellow —
+ * something that 3-channel RGB/CMY models cannot do because they lose the
+ * wavelength-by-wavelength overlap information.
+ *
+ * Absorption (K) values are combined using a power mean with exponent < 1,
+ * which softens the compounding of absorption and produces brighter, more
+ * realistic secondary colours (e.g. a visible purple from red + blue instead
+ * of a muddy near-black).
  */
 object SubtractiveMixer {
 
-    private const val EPSILON = 0.005f
+    /** Small guard value to avoid 0^p issues. */
+    internal const val EPSILON = 1e-12
 
     /**
      * Mix [colors] in the given [parts] ratio using subtractive logic.
@@ -26,59 +30,42 @@ object SubtractiveMixer {
     fun mix(colors: List<PaletteColor>, parts: List<Int>): Color? {
         require(colors.size == parts.size) { "colors and parts must have equal size" }
 
-        val totalParts = parts.sum()
-        if (totalParts == 0) return null
+        val activeIndices = parts.indices.filter { parts[it] > 0 }
+        if (activeIndices.isEmpty()) return null
+        // Preserve the original swatch exactly when there is no actual mixing.
+        if (activeIndices.size == 1) return colors[activeIndices.first()].color
 
-        val weights = parts.map { it.toFloat() / totalParts }
-
-        // Weighted geometric mean per channel in linear RGB space.
-        var rLog = 0f
-        var gLog = 0f
-        var bLog = 0f
-
-        for (i in colors.indices) {
-            val w = weights[i]
-            if (w == 0f) continue
-
-            val (rLin, gLin, bLin) = srgbToLinear(colors[i].color)
-
-            rLog += w * ln(rLin.coerceAtLeast(EPSILON))
-            gLog += w * ln(gLin.coerceAtLeast(EPSILON))
-            bLog += w * ln(bLin.coerceAtLeast(EPSILON))
+        val mixSpaces = Array(colors.size) { index ->
+            SpectralData.colorToMixSpace(colors[index].color)
         }
+        val reflectances = Array(colors.size) { index ->
+            SpectralData.colorToReflectance(colors[index].color)
+        }
+        val darkChromaticWeights = DoubleArray(colors.size) { index ->
+            SpectralData.colorDarkChromaticWeight(colors[index].color)
+        }
+        val reflectanceLuminances = DoubleArray(colors.size) { index ->
+            SpectralData.reflectanceLuminance(reflectances[index])
+        }
+        val complementaryProfiles = Array(colors.size) { index ->
+            SpectralData.colorComplementaryProfile(colors[index].color)
+        }
+        val physicalMix = SpectralData.mixPreparedToColor(
+            mixSpaces = mixSpaces,
+            reflectances = reflectances,
+            darkChromaticWeights = darkChromaticWeights,
+            reflectanceLuminances = reflectanceLuminances,
+            complementaryProfiles = complementaryProfiles,
+            parts = IntArray(parts.size) { index -> parts[index] },
+        )
+        val learnedBlend = SpectralData.params.learnedMixerBlend
+        if (physicalMix == null || learnedBlend <= 0.0) return physicalMix
 
-        val rMixed = exp(rLog).coerceIn(0f, 1f)
-        val gMixed = exp(gLog).coerceIn(0f, 1f)
-        val bMixed = exp(bLog).coerceIn(0f, 1f)
-
-        return linearToSrgb(rMixed, gMixed, bMixed)
+        return LearnedMixerModel.predictBlended(
+            colors = colors,
+            parts = parts,
+            physical = physicalMix,
+            blend = learnedBlend,
+        ) ?: physicalMix
     }
-
-    // --- sRGB ↔ linear conversions (IEC 61966-2-1) ---
-
-    private fun srgbToLinear(color: Color): Triple<Float, Float, Float> =
-        Triple(
-            srgbChannelToLinear(color.red),
-            srgbChannelToLinear(color.green),
-            srgbChannelToLinear(color.blue),
-        )
-
-    private fun srgbChannelToLinear(v: Float): Float =
-        if (v <= 0.04045f) v / 12.92f
-        else ((v + 0.055f) / 1.055f).pow(2.4f)
-
-    private fun linearToSrgb(r: Float, g: Float, b: Float): Color =
-        Color(
-            red = linearChannelToSrgb(r),
-            green = linearChannelToSrgb(g),
-            blue = linearChannelToSrgb(b),
-        )
-
-    private fun linearChannelToSrgb(v: Float): Float =
-        if (v <= 0.0031308f) (v * 12.92f).coerceIn(0f, 1f)
-        else ((1.055f * v.pow(1f / 2.4f)) - 0.055f).coerceIn(0f, 1f)
-
-    // kotlin.math.ln / exp operate on Double; thin Float wrappers
-    private fun ln(x: Float): Float = kotlin.math.ln(x.toDouble()).toFloat()
-    private fun exp(x: Float): Float = kotlin.math.exp(x.toDouble()).toFloat()
 }
