@@ -1,6 +1,19 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+val usePublishedPaintMixer = providers
+    .gradleProperty("paintMixer.usePublished")
+    .orElse("false")
+    .get()
+    .toBoolean()
+val paintMixerPublishedCoordinate = buildString {
+    append(providers.gradleProperty("paintMixer.published.group").orElse("io.github.rtarik").get())
+    append(':')
+    append(providers.gradleProperty("paintMixer.published.artifact").orElse("spectralnn-paint-mixer-kotlin").get())
+    append(':')
+    append(providers.gradleProperty("paintMixer.published.version").orElse("0.1.0-local").get())
+}
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidApplication)
@@ -43,6 +56,11 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.kotlinx.serialization.json)
+            if (usePublishedPaintMixer) {
+                implementation(paintMixerPublishedCoordinate)
+            } else {
+                implementation(project(":paintMixerKotlin"))
+            }
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -80,4 +98,3 @@ android {
 dependencies {
     debugImplementation(libs.compose.uiTooling)
 }
-
